@@ -11,9 +11,13 @@ node tests/samples.mjs
 node tests/community.mjs
 node tests/research.mjs
 node tests/ai.mjs
+node tests/guide-sync.mjs
+node tests/backups.mjs
+node tests/pause.mjs
+node tests/v13.mjs
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-for suite in storage hotkey market-network community-net server ollama research; do
+for suite in storage hotkey market-network webhook community-net server ollama research; do
   gcc -Inative -std=gnu11 -O2 -ffreestanding -fno-builtin -fshort-wchar -ffunction-sections -fdata-sections -Wl,--gc-sections "tests/$suite.c" -l:libsqlite3.so.0 -o "$tmp/$suite"
   if [ "$suite" = storage ] && [ "$#" -gt 0 ]; then "$tmp/$suite" "$1"; else "$tmp/$suite"; fi
   echo "$suite passed"
