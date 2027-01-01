@@ -94,6 +94,54 @@ function recoverBaseline(s,frame,market,pins){
  return ''
 }
 function ordered(s){return [...s.frames].sort((a,b)=>a.t-b.t)}
+// Store only deliberate breaks. Never infer idle time from a gap between scans
+// or use the current time as an endpoint when recomputing a report.
+const PauseIntervals=(()=>{
+ const limit=5000
+ const time=v=>Number.isSafeInteger(v)&&v>=0&&v<=8640000000000000
+ function valid(s,archived=false){
+  const a=s.pauses
+  if(a===undefined)return true
+  if(!Array.isArray(a)||a.length>limit)return false
+  let previous=0
+  for(const [i,pair] of a.entries()){
+   if(!Array.isArray(pair)||pair.length!==2)return false
+   const [from,to]=pair
+   if(!time(from)||from<previous)return false
+   if(to===null)return !archived&&i===a.length-1
+   if(!time(to)||to<=from)return false
+   previous=to
+  }
+  return true
+ }
+ function measure(s,frames,ms,rate,profit){
+  let pausedMs=0,pauseWarning='',i=0
+  if(!valid(s))pauseWarning='Break times need review.'
+  else if(ms>0&&s.pauses?.length){
+   const first=frames[0].t,last=frames.at(-1).t
+   for(const [from,to] of s.pauses){
+    const start=Math.max(first,from),end=Math.min(last,to??last)
+    if(end<=start)continue
+    pausedMs+=end-start
+    // Breaks start after the starting instant and run through the ending
+    // instant. A scan during a break makes attribution of the gain uncertain.
+    while(i<frames.length&&frames[i].t<=start)i++
+    if(i<frames.length&&frames[i].t<=end)pauseWarning='A scan was taken during a break.'
+   }
+   if(pausedMs&&frames.some(f=>f.approx))pauseWarning='Some scan times are approximate.'
+  }
+  const activeMs=ms-pausedMs
+  const activeRate=rate==null||pauseWarning||activeMs<=0?null:profit*3600000/activeMs
+  return {pausedMs,activeMs,activeRate,pauseWarning}
+ }
+ function finish(s){
+  if(!valid(s)||!s.pauses)return
+  const f=ordered(s),first=f[0]?.t,last=f.at(-1)?.t
+  s.pauses=s.pauses.map(([a,b])=>[Math.max(first,a),Math.min(last,b??last)]).filter(([a,b])=>b>a)
+  if(!s.pauses.length)delete s.pauses
+ }
+ return {valid,measure,finish,limit}
+})()
 // A complete free-layout tab proves both the absence of a new item at the
 // previous full scan and the removal of an old one. Expand only the transitions
 // in memory. Keep raw frames sparse and untouched for edits and private sync.
@@ -147,7 +195,8 @@ function summarize(s,prices,pins){
  const start=f[0]?.t,end=f.at(-1)?.t,ms=f.length?end-start:0
  const paired=rows.some(x=>x.n>1&&x.div!=null)
  const profit=net+s.adjust-s.costs
- return {rows,start,end,ms,missing,net,profit,wealth,raw,paired,untimed,rate:paired&&!untimed&&ms>0?profit*3600000/ms:null,
+ const rate=paired&&!untimed&&ms>0?profit*3600000/ms:null
+ return {rows,start,end,ms,missing,net,profit,wealth,raw,paired,untimed,rate,...PauseIntervals.measure(s,f,ms,rate,profit),
  unpaired:rows.filter(r=>r.n<2).length,counts}
 }
 function assess(old,rows,prices,pins){
@@ -176,6 +225,8 @@ function csvText(s,r){
  const quote=t=>'"'+String(t??'').replace(/"/g,'""').replace(/^[-=+@\t\r]/,"'$&")+'"'
  const line=a=>a.map(x=>typeof x==='number'?x:quote(x)).join(',')
  return [['Session',s.title],['Start UTC',new Date(r.start).toISOString()],['End UTC',new Date(r.end).toISOString()],['Elapsed minutes',r.ms/60000],['Outside costs',s.costs],['Other adjustment',s.adjust],['Estimated net div',r.paired?r.profit:null],['Div/hour',r.rate],
+ ...(r.pausedMs||r.pauseWarning?[['Paused minutes',r.pausedMs/60000],['Active minutes',r.activeMs/60000],['Net div/active hour',r.activeRate],['Net div/active hour excluding jackpot gains',b.activeRegularRate],['Active timing note',r.pauseWarning]]:[]),
+ ...(s.scanIssues?.length?[["Unresolved scan checks",s.scanIssues.length]]:[]),
  ['Checkpoints',checkpoints(ordered(s)).length],['Raw Divine change',b.raw],['Other currency div',b.currency],['Materials and other div',b.materials],['Jackpot threshold per item in div',b.jackpotDiv],['Jackpot items net div',b.jackpots],
  ['Positive jackpot gains',b.jackpotGains],['Net excluding jackpot gains',b.regular],['Div/hour excluding jackpot gains',b.regularRate],['Raw Divines/hour',b.rawRate],['Unpriced',r.missing],['Maps',s.maps],[],['Tab','Item','Start','Latest','Delta','Div per item','Change in div','Source','Rate timestamp','Thin market'],...r.rows.map(x=>[x.tab,x.name,x.first,x.last,x.delta,x.div,x.value,x.source,x.time,x.thin?'Yes':'']),[],['Checkpoint UTC','Tab','Item','Quantity','Original capture UTC','Approximate time'],...observations(s).flatMap(x=>Object.entries(x.q).map(([k,n])=>[new Date(x.t).toISOString(),x.tab,k,n,x.capturedAt!=null?new Date(x.capturedAt).toISOString():'',x.approx?'Yes':'No']))].map(line).join('\r\n')
 }
@@ -249,7 +300,8 @@ function profitBreakdown(s,r,threshold=JACKPOT_DIV){
  }
  const regular=r.paired?r.profit-totals.jackpotGains:null
  const perHour=v=>r.rate==null?null:v*3600000/r.ms
- return {...totals,jackpotDiv:threshold,items,regular,regularRate:perHour(regular),rawRate:perHour(totals.raw)}
+ return {...totals,jackpotDiv:threshold,items,regular,regularRate:perHour(regular),rawRate:perHour(totals.raw),
+  activeRegularRate:r.activeRate==null?null:regular*3600000/r.activeMs}
 }
 // Common timestamps are one checkpoint, including older multi-tab uploads from chat.
 // Repeated captures of the same tab must stay separate even if their time is unknown.

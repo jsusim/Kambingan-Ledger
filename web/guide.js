@@ -12,9 +12,10 @@ const Guide=(()=>{
    `<p>Farm for a while, stash your loot, then repeat the first scan. For a batch, capture the same tabs again and save a new checkpoint.</p>
    <div class="guideCallout"><div class="row"><span>Start · 8:00 pm</span><b>10 Divines</b></div><div class="row"><span>Next scan · 8:30 pm</span><b>17 Divines</b></div><div class="row"><span>Raw change in 30 minutes</span><b class="pos">+7 Divines</b></div></div>
    <p>Two shots of the same tab from different times belong in <b>Import separately</b>. Files use their last modified time. Pasted shots use paste time.</p>
-   <p>If div/hour shows —, check <b>Timeline → Review</b> for matching counts and two different times. Use Review batch to correct the whole checkpoint. Breaks count toward elapsed time.</p>`],
+   <p>If div/hour shows —, check <b>Timeline → Review</b> for matching counts and two different times. Use Review batch to correct the whole checkpoint. Use Pause timer before taking a break and Resume timer before the next scan. Elapsed div/hour includes breaks. Active div/hour removes recorded breaks between scans.</p>`],
   ['Profit','Read your hourly profit',
-   `<p><b>Tracked wealth</b> is the latest value of every priced stack you track. <b>Session profit</b> counts changes since the first scan, including gains and losses.</p>
+   `<p><b>Review counts</b> lets you fix uncertain items at the original scan time. Check large changes or missing stacks before finishing. If you choose to finish as an estimate, the warning stays in History and Discord.</p>
+   <p><b>Tracked wealth</b> is the latest value of every priced stack you track. <b>Session profit</b> counts changes since the first scan, including gains and losses.</p>
    <div class="guideCallout"><b>Try a sample run</b><p>+7 raw Divines and +4 div in other items, less 1 div in outside costs, gives 10 div profit.</p>
    <div class="row"><label>Time between scans<select id="practiceTime"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="60">1 hour</option></select></label>
    <strong class="pos" aria-live="polite" id="practiceRate">20 div/h</strong></div></div>
@@ -28,8 +29,8 @@ const Guide=(()=>{
   ['Share','Save or share a run',
    `<p>Choose <b>Finish session</b> to archive your current run at its final prices. In <b>History</b>, you can review the breakdown, export a CSV or share a saved report.</p>
    <div class="guideCallout"><b>Share to Discord</b><p>Choose <b>Set player &amp; strategy</b> in Session. Enter a player name once, then choose a strategy for each run or type your own. Starting from a guide fills it in. Review the labels at Finish session. Discord settings lets you hide either label and choose whether to include your session title, top gains or wealth. <b>Copy report</b> gives you a plain-text version.</p></div>
-   <p>In Discord settings you can save a webhook, test it with a fictional report and opt in to automatic reports. Access is limited to this Windows account.</p>
-   <p>Use History → Back up history to keep a separate copy. The last 12 local saves are also available in Restore history.</p>
+   <p>Open <b>Session → Discord</b>, paste a text-channel webhook and choose <b>Save &amp; enable auto-reports</b>. Check that you see <b>Discord · Auto</b>. Test webhook sends a sample only. If the test fails, note the Windows or Discord error code. Keep the URL private. After a run with scans, check History for its delivery status. Share to Discord opens a preview for manual delivery. If interrupted, check your Discord channel before using Retry report.</p>
+   <p>Use History → Back up history to keep a separate copy. Restore history lists the last 12 local saves, plus automatic copies created before upgrades and history replacements.</p>
    <p>Finish session checks prices and saves them with the run. History and Discord use those same rates.</p>`]
  ]
  function open(i=0){

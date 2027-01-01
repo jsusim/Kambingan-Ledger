@@ -43,7 +43,7 @@ const Companion=(()=>{
   held=s.id
   if(outcome==='duplicate'){note='Duplicate scan skipped. Wait 15 seconds to add an unchanged checkpoint.'}
   else if(!outcome){skipped++;note='F8 could not match this stash. Show the full grid without tooltips and try again.'}
-  else note=outcome==='review'?'Review the highlighted scan in Ledger.':''
+  else note=outcome==='review'&&!ScanReview.count(data.s)?'Review the highlighted scan in Ledger.':''
   render()
  }
  async function poll(){

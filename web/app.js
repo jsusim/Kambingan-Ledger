@@ -175,6 +175,7 @@ function dashboard(s,r,shots){
  ${metric('Tracked wealth',last?fmt(r.wealth):'—','div',last?r.rows.filter(i=>i.last).length+' stacks · '+r.missing+' unpriced':'Priced stacks only')}
  ${metric('Session duration',r.untimed?'—':elapsed(r.ms),'',last?points.length+' checkpoint'+(points.length===1?'':'s')+' · '+shots.length+' shot'+(shots.length===1?'':'s'):'Waiting for baseline')}</div>`
  if(!last)return cards+startHere()
+ if(!demo)cards+=SessionPause.panel(s,r)
  if(!ok)cards+=`<div class="notice info">Next step · Stash your loot and scan the same tabs again. A second timed count unlocks div/hour. <button data-action="guide">How it works</button></div>`
  return cards+`<div class="grid"><div class="panel">${chart(points)}<div class="row padtop"><span>Last interval · ${esc(last.tab)}</span><b class="${tone(last.rate)}">${last.rate==null?last.paired?sign(last.interval)+' div · '+(last.mixed?'different intervals':'time unknown'):'Awaiting comparison':sign(last.interval)+' div in '+elapsed(last.ms)+' · '+fmt(last.rate)+' div/h'}</b></div>${Reports.pace(s,r)}</div>
  ${Reports.profitPanel(s,r)}</div>
@@ -260,7 +261,7 @@ function recoverTab(s){
 }
 function historyPage(){
  return `<div class="panel"><div class="row"><h2>Saved runs</h2><div class="hl"><button data-go="analytics">Compare strategies</button><button data-action="restoreHistory">Restore history</button><button data-action="backup" title="Download all runs, recorded counts and saved prices">Back up history</button><button class="primary" data-action="new">New session</button></div></div><p>Starting a new run archives the current one with its final prices.</p>
- ${[data.s,...data.history].map((s,i)=>{let r=summarize(s,s.frozen||market.rates,s.frozen?{}:data.pins);return `<div class="strip"><div><b>${esc(i?s.title:currentName())}</b> ${i?'':'<span class="tag">Current</span>'}${bylineHtml(s)}<div class="small">${stamp(r.start)} · ${elapsed(r.ms)} · ${s.frames.length} shots</div>${i?recoveredTabs(s)+AutoPost.delivery(s):''}</div><div class="hl"><b>${fmt(r.rate)} div/h</b><span>${r.paired?sign(r.profit):'—'} div</span>${s.frames.length?`<button class="link" data-report="${i}">Breakdown</button><button data-discord="${i}">Discord</button>`:''}${i&&s.frozen&&s.frames.length?`<button class="link" data-recover="${i-1}">Recover tab</button>`:''}<button data-out="${i}"  ${s.frames.length?'':'disabled'}>CSV</button>${i?`<button class="link warn" data-del="${i-1}">Delete</button>`:'<button class="link" data-go="timeline">Timeline</button>'}</div></div>`}).join('')}</div>`
+ ${[data.s,...data.history].map((s,i)=>{let r=summarize(s,s.frozen||market.rates,s.frozen?{}:data.pins);return `<div class="strip"><div><b>${esc(i?s.title:currentName())}</b> ${i?'':'<span class="tag">Current</span>'}${bylineHtml(s)}${ScanReview.history(s)}<div class="small">${stamp(r.start)} · ${elapsed(r.ms)} · ${s.frames.length} shots</div>${i?recoveredTabs(s)+AutoPost.delivery(s):''}</div><div class="hl"><b>${fmt(r.rate)} div/h</b><span>${r.paired?sign(r.profit):'—'} div</span>${s.frames.length?`<button class="link" data-report="${i}">Breakdown</button><button data-discord="${i}">Share to Discord</button>`:''}${i&&s.frozen&&s.frames.length?`<button class="link" data-recover="${i-1}">Recover tab</button>`:''}<button data-out="${i}"  ${s.frames.length?'':'disabled'}>CSV</button>${i?`<button class="link warn" data-del="${i-1}">Delete</button>`:'<button class="link" data-go="timeline">Timeline</button>'}</div></div>`}).join('')}</div>`
 }
 function render(){
  const fragment=page==='strategies'?StrategyUI.fragment():['liquidation','analytics','changelog','history','tabs'].includes(page)?'#'+page:''
@@ -278,13 +279,14 @@ function render(){
  let status=demo?'Example balances · Reference prices':`<span class="led on">${dirty||busy?'Saving…':esc(cloud)}</span><span>${p.length?'Latest · '+stamp(r.end):'No snapshots yet'}</span>${p.length?'<button class="link" data-action="export">Export CSV</button><button class="link" data-action="new">Finish session</button>':''}`
  if(!demo&&['session','history'].includes(page))status+=' '+Companion.link()+' '+AutoPost.link()
  if(p.length&&page!=='history')status+=' <button class="link" data-discord="active">Share to Discord</button>'
- if(page==='changelog')status='Kambingan Ledger Desktop · Version '+Changelog.latest+' beta · Release dates in Philippine time'
+ if(page==='changelog')status='Kambingan Ledger Desktop · Version '+Changelog.latest+' · Release dates in Philippine time'
  if(page==='analytics')status=StrategyAnalytics.priceStatus()
  if(page==='strategies')status='Build a map setup · Choose a route, check its rolls and track your returns.'
  document.title=$('heading').textContent+' · Kambingan Ledger'
  $('status').innerHTML=(!demo&&page==='session'?`<button class="link" data-action="costs" title="Edit session details">${esc(currentName())} · Edit</button><button class="link runIdentity" data-action="costs" title="Edit player name and farming strategy">${esc(byline(s)||"Set player & strategy")}</button>`:'')+status
  let notes=[]
- if(saveError)notes.push('Changes are unsaved. Check free space and back up your history before closing.')
+ if(initial?.backupBlocked)notes.push('Could not create the upgrade backup. New saves are blocked. Export history, check disk space and restart before tracking more runs.')
+ else if(saveError)notes.push('Changes are unsaved. Check free space and back up your history before closing.')
  if(conflict)notes.push('A newer copy is on disk. Export this window before reopening. <button class="link" data-action="backup">Back up history</button>')
  if(!demo&&market.warning&&!fetching)notes.push(esc(market.warning)+' <button class="link" data-action="prices">Prices</button>')
  if(!demo&&paused)notes.push(esc(paused))
@@ -296,7 +298,8 @@ function render(){
  if(!demo&&r.rows.some(x=>(x.first||x.last)&&(x.thin||x.source.startsWith('Reference')))&&!market.warning)notes.push('Some items use thin-market or reference prices. Check the item table.')
  $('alert').innerHTML=notes.join('<br>');$('alert').hidden=!notes.length
  $('review').innerHTML=pending.length&&!demo?`<div class="notice">${pending.length} pending · ${esc(pending[0].reason)}. Excluded until confirmed. <button data-action="review">Review now</button></div>`:''
- if(page==='session')$('session').innerHTML=(demo?'':Companion.tip(r))+dashboard(s,r,p)
+ if(!demo&&['session','timeline'].includes(page))$('review').innerHTML+=ScanReview.panel(s)
+ if(page==='session')$('session').innerHTML=(demo?'':AutoPost.recent()+Companion.tip(r))+dashboard(s,r,p)
  if(page==='tabs')$('tabs').innerHTML=tabsPage(r)
  MarketAlerts.banner()
  if(page==='changelog')Changelog.display()
@@ -361,9 +364,10 @@ function newSession(route=null){
  const old=data.s,archive=!!(old.frames.length||old.costs||old.adjust||old.maps)
  show(route?'Track '+route.name:archive?'Finish session':'Start a new session',`
   ${archive?`<h3>Finishing · ${esc(currentName())}</h3>
+   ${ScanReview.panel(old,true)}
    ${scanCoverage(old)}
    ${runFields('finish','Check the details for this report. Both fields are optional. Only your player name carries over to the next run.')}
-   ${AutoPost.finishNote()}
+   ${AutoPost.finishNote(old)}
    <h3 class="sep">Next session</h3>`:''}
   <p>${archive?'Your current timeline will be saved in History. ':''}Your next screenshot of each tab sets its new baseline.</p>
   <label>Next session name<input id="title" maxlength="100" value="${route?esc(route.name):'Session '+(data.history.length+(archive?2:1))}"></label>
@@ -372,18 +376,34 @@ function newSession(route=null){
   <div class="btnrow">${archive?'<button id="useSavedPrices" hidden>Finish with saved prices</button>':''}<button id="apply" class="primary">${archive?'Finish &amp; start fresh':'Start fresh'}</button></div>`)
  const labels=archive?bindRunFields('finish',old):bindRunFields('next',{playerName:old.playerName,strategy:route?.id})
  if(archive)$('nextStrategy').value=route?.name||''
+ if(archive&&$('finishDiscord'))$('finishDiscord').onclick=()=>{
+  if($('apply').disabled)return
+  const draft=['finishPlayer','finishStrategy','title','nextStrategy'].map(id=>[id,$(id).value])
+  AutoPost.open(()=>{
+   if(data.s!==old||running||pending.length||jobs.length)return
+   newSession(route)
+   for(const [id,value] of draft)if($(id))$(id).value=value
+  })
+ }
  const button=$('apply'),status=$('finishPriceStatus'),fallback=$('useSavedPrices')
  let saved=null
+ const accepted=()=>{
+  if(!ScanReview.count(old)||$('asEstimate')?.checked)return true
+  $('asEstimate')?.focus();toast('Review the pending counts or choose Finish as an estimate.');return false
+ }
  const activeDialog=()=>$('modal').open&&$('apply')===button&&data.s===old
  async function commit(snapshot){
   if(!activeDialog())return
+  if(!accepted()){button.disabled=false;button.textContent='Retry price check';return}
   button.disabled=true
   const waiting=await Companion.queued()
   if(!activeDialog())return
   if(waiting||pending.length||jobs.length||running){
    closeModal();toast('A screenshot arrived. Finish reviewing it before ending this run.');return
   }
+  if(!accepted()){button.disabled=false;button.textContent='Retry price check';return}
   if(archive){
+   SessionPause.finish(old)
    labels.apply(old)
    Object.assign(old,snapshot)
    data.history.unshift(old);AutoPost.queue(old)
@@ -392,11 +412,12 @@ function newSession(route=null){
   if(archive)setRunLabels(data.s,old.playerName,$('nextStrategy').value)
   else labels.apply(data.s)
   closeModal();page='session';save()
+  if(archive)await sync()
  }
  if(!archive){button.onclick=()=>commit();return}
  fallback.onclick=()=>{if(saved&&!button.disabled)return commit(saved)}
  button.onclick=async()=>{
-  if(button.disabled||!activeDialog())return
+  if(button.disabled||!activeDialog()||!accepted())return
   saved=null;fallback.hidden=true;button.disabled=true
   button.textContent='Checking prices…'
   status.textContent='Checking the latest available prices before saving. Close to cancel.'
@@ -429,7 +450,7 @@ function collect(rows){
  if(!rows.length){alert('Keep at least one counted slot.');return}
  return q
 }
-function commitShot(name,t,q,via,old=null,approx=false,automatic=false,meta={}){
+function commitShot(name,t,q,via,old=null,approx=false,automatic=false,meta={},scan={}){
  if(!name||["constructor","__proto__","prototype"].includes(name)||!Number.isFinite(t)||t<0){alert('Please enter the capture time and tab name.');return false}
  let tab=data.s.frames.find(f=>f.tab.toLowerCase()===name.toLowerCase())?.tab||name
  const equal=data.s.frames.find(f=>f.tab===tab&&f.t===t&&f.id!==old?.id)
@@ -439,7 +460,11 @@ function commitShot(name,t,q,via,old=null,approx=false,automatic=false,meta={}){
   approx=true
  }
  if(old)Object.assign(old,{t,q,tab,approx,...meta})
- else data.s.frames.push({id:id(),t,tab,q,via,approx,...meta})
+ else{
+  const frame={id:id(),t,tab,q,via,approx,...meta}
+  data.s.frames.push(frame)
+  if(automatic||frame.grid)ScanReview.record(data.s,frame,scan)
+ }
  save();toast(tab+' · '+stamp(t,false)+' saved');return true
 }
 function review(item){
@@ -457,7 +482,7 @@ function review(item){
  }
  redraw()
  $('discard').onclick=()=>{
-  if(old){if(!confirm('Remove this snapshot and recalculate the session?'))return;data.s.frames=data.s.frames.filter(f=>f!==old);save()}
+  if(old){if(!confirm('Remove this snapshot and recalculate the session?'))return;data.s.frames=data.s.frames.filter(f=>f!==old);ScanReview.forget(data.s,old);save()}
   remove();closeModal()
  }
  $('apply').onclick=()=>{
@@ -573,6 +598,13 @@ function acceptCurrency(found,job){
  const tab=found.tab||'Currency',key=slug(tab),prior=ordered(data.s).filter(f=>slug(f.tab)===key&&f.t<=job.t)
  const {q,unreadable,unknown=[],full=true}=found
  const known=Object.assign({},...prior.map(f=>f.q))
+ if(job.via==='Import'&&!job.approx&&ScanReview.count(data.s)){
+  const atTime=data.s.frames.filter(f=>f.tab===tab&&(f.capturedAt??f.t)===job.t)
+  if(atTime.length===1&&ScanReview.repair(data.s,atTime[0],found,job.t)){
+   lastScan='Rechecked '+tab+' at its original time.'
+   save();toast(lastScan);return 'saved'
+  }
+ }
  // Reimport an original Fragments or Delirium image after a partial
  // scan. Match the stored file time, even for a time-adjusted batch.
  if(['Fragments','Delirium'].includes(tab)&&job.via==='Import'&&!job.approx&&found.tab){
@@ -584,6 +616,7 @@ function acceptCurrency(found,job){
     const added=entries.filter(([name])=>!Object.hasOwn(frame.q,name))
     if(!added.length){toast('Already counted this screenshot.');return}
     for(const [name,n] of added)frame.q[name]=n
+    ScanReview.filled(data.s,frame,added.map(([name])=>name))
     lastScan=tab+' · Filled missing counts in the original snapshot · '+added.map(([name,n])=>name+' × '+n).join(', ')+'. Original time kept.'
     if(unreadable.length)lastScan+=' Still unreadable · '+unreadable.join(', ')+'. Earlier balances kept.'
     save();toast('Updated '+tab+' snapshot');return unreadable.length?'review':'saved'
@@ -607,6 +640,7 @@ function acceptCurrency(found,job){
    }
    if(without.length===Object.keys(f.q).length&&without.every(([name,n])=>f.q[name]===n)){
     f.q['Cryptic Key']=q['Cryptic Key']
+    ScanReview.filled(data.s,f,['Cryptic Key'])
     lastScan='Currency · Added Cryptic Key × '+q['Cryptic Key']+' to the matching snapshot. Its original time was kept.'
     save();toast('Updated Cryptic Key count');return 'saved'
    }
@@ -618,14 +652,9 @@ function acceptCurrency(found,job){
   toast(lastScan)
   return
  }
- const warnings=[]
- for(const [name,n] of Object.entries(q)){
-  const before=known[name]
-  const jackpot=price(name,market.rates,data.pins).div>=JACKPOT_DIV||['mirror-of-kalandra','hinekoras-lock'].includes(slug(name))
-  if((jackpot&&n!==(before??0))||(before!=null&&Math.abs(before-n)*(price(name,market.rates,data.pins).div||0)>=100))
-    warnings.push(name+' '+(before==null?'':before+' → ')+n)
- }
- if(!commitShot(tab,job.t,q,job.via,null,job.approx,true))return
+ if(!commitShot(tab,job.t,q,job.via,null,job.approx,true,{},found))return
+ const fid=data.s.frames.at(-1).id
+ const warnings=(data.s.scanIssues||[]).filter(x=>x.id===fid&&x.before!=null).map(x=>x.name+' '+x.before+' → '+q[x.name])
  const count=Object.keys(q).length
  const occupied=Object.values(q).filter(Boolean).length
  const lines=[(found.detail?'Currency detail':tab)+' · '+occupied+' stacks in '+count+' slots read automatically']
@@ -718,10 +747,10 @@ document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.
 $('folder').onclick=Companion.open
 function help(){
  show('Using the desktop ledger',`<div id="helptext"><h3>On this PC</h3>
- <p>Choose History → Restore history to import a Kambingan JSON file. Back up history saves a separate copy of your current and archived runs. Keep this private.</p>
+ <p>Choose History → Restore history to import a Kambingan JSON file. Back up history saves a separate copy of your current and archived runs. Keep this private. Restore history also lists automatic copies saved before upgrades and history replacements.</p>
  <p>Open a stash tab in windowed or borderless PoE 2. Move the cursor away from items and press <kbd>F8</kbd> once for each tab. Keep the ledger open, with dialogs closed. The tray icon lets you pause F8, reopen the window or exit.</p>
  <p>Capture includes anything visible over the game. Screenshots stay in memory while the app reads them. For a custom layout, import a screenshot or paste one with Ctrl + V.</p>
- <h3>Timing and profit</h3><p>The clock runs from the first to the latest screenshot, including breaks. Files use their last modified time. Pasted screenshots use paste time. Use Timeline to correct a timestamp or count. Use Finish session before a break. There is no running timer between shots.</p>
+ <h3>Timing and profit</h3><p>The clock runs from the first to the latest screenshot, including breaks. Use Pause timer and Resume timer to also see the active rate after another scan. Files use their last modified time. Pasted screenshots use paste time. Use Timeline to correct a timestamp or count. Use Finish session before a break. There is no running timer between shots.</p>
  <p>Each item starts at its first visible count, even if added midway. Recheck all tabs at the start and end. Unseen slots keep their last known count. Each net quantity change is valued once at its latest quote. Check highlighted changes and thin markets in the item table. Missing prices are excluded. A short interval can exaggerate the hourly rate.</p>
  <p>Net profit equals stash change plus adjustments minus outside costs. Moving currency to an untracked tab or trading it for an untracked item can look like a loss. Record outside expenses only once. The latest interval covers the tabs in the latest checkpoint before outside costs.</p>
  <h3>Batch snapshots</h3><p>Choose Batch snapshot or import multiple screenshots. Add one per tab and save a shared checkpoint. Repeat at the end of the run. Use Import separately for captures from different times. Your folder continues to import each screenshot at its file time.</p>
@@ -729,6 +758,7 @@ function help(){
  <p>Choose <b>Set player &amp; strategy</b> in Session to add a player name and choose or type a farming strategy. Check these labels before finishing a run.</p>
  <h3>Local strategy reviews</h3><p>Open Strategies → Local AI to set up Ollama on this PC. Enable reviews to compare the guide with public passages after each Community check. Keep the dashboard open or minimized. Compare any proposed change against your actual net Div/h before buying supplies.</p>
  <h3>Community updates</h3><p>Open Strategies → Community to check now, choose 12 or 24 hours, or pause automatic checks. The tray downloads public guides. The dashboard applies validated updates and shows source status. Cached records remain available offline.</p>
+ <h3>Updates and support</h3><p>Open <button class="link" data-action="updates">Desktop updates</button> for optional GitHub release and guide checks. The <button class="link" data-action="bugReport">bug report</button> uses preset choices. Review it before copying it to Discord. No support report is sent automatically.</p>
  <h3>Privacy</h3><p>Scans and settings are saved in %LOCALAPPDATA%&#92;Kambingan Ledger on this Windows account. Your history stays on this PC. Market checks contact public price sources. Discord reports are optional and send only the fields you choose. The webhook is protected by Windows and excluded from backups.</p>
  <p><a href="https://poe2economy.com/developers/" target="_blank" rel="noreferrer">Price data from POE 2 Economy</a> · <a href="https://www.pathofexile.com/developer/docs" target="_blank" rel="noreferrer">GGG developer guidelines</a></p></div>`)
 }
@@ -756,6 +786,11 @@ document.addEventListener('click',e=>{
  if(d.remove&&confirm('Forget this layout? Recorded snapshots will stay in your ledger.')){device.tabs.splice(+d.remove,1);persist();render();return}
  if(d.redraw){pick('layout',device.tabs[+d.redraw]);return}
  switch(d.action){
+ case 'verifyScans':ScanReview.open();break
+ case 'updates':DesktopUpdates.dialog();break
+ case 'skipRelease':DesktopUpdates.dismiss(true);break
+ case 'deferRelease':DesktopUpdates.dismiss(false);break
+ case 'bugReport':BugReport.open();break
  case 'demo':demo=demo?null:demoSession();page='session';render();break
  case 'series':seriesKey=seriesKey==='gain'?'wealth':'gain';render();break
  case 'batch':Batch.open();break
@@ -780,16 +815,26 @@ document.addEventListener('click',e=>{
 })
 window.addEventListener('beforeunload',e=>{if(($('modal').open&&$('finishPriceStatus')&&$('apply')?.disabled)||Batch.opened||busy||autoDirty||dirty||AutoPost.busy()||pending.length||jobs.length||conflict){e.preventDefault();e.returnValue=true}})
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
-StrategyUI.init()
-StrategyAnalytics.init()
-MarketAlerts.init(market)
-window.addEventListener('hashchange',()=>{const guide=location.hash==='#guide',discord=location.hash==='#discord',companion=location.hash==='#companion';page=linkPage();if(page==='strategies')StrategyUI.syncSection();demo=null;render();if(page==='analytics')refresh();if(guide&&!$('modal').open)Guide.open();if(discord&&!$('modal').open)AutoPost.open();if(companion&&!$('modal').open)Companion.open()})
-priceInfo();render()
-if(startWithCompanion)Companion.open()
-refresh();Companion.poll();GuideUpdates.init();Community.init();LocalAI.init()
-AutoPost.init(startWithDiscord)
-if(startWithGuide)Guide.open()
-setInterval(Companion.poll,1100)
-setInterval(()=>{if(!document.hidden||dirty)sync()},18000)
-setInterval(refresh,900000)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();Companion.poll();if(!$('modal').open)AutoPost.refresh();if(Date.now()-(market.checked||0)>900000)refresh()}})
+if(initial?.backupBlocked){
+ saveError=true;cloud='Backup failed · export history, check disk space and restart'
+ priceInfo();render()
+ show('History opened for export only','<p>Ledger could not make its upgrade backup or the data belongs to a newer release. New saves are blocked. Export your history before closing. Check free disk space, folder permissions and your app version, then exit from the tray and restart.</p><div class="btnrow"><button id="safeExport" class="primary">Back up history</button></div>')
+ $('safeExport').onclick=backupHistory
+ $('close').hidden=true
+ $('modal').addEventListener('cancel',e=>e.preventDefault())
+}else{
+ StrategyUI.init()
+ StrategyAnalytics.init()
+ MarketAlerts.init(market)
+ window.addEventListener('hashchange',()=>{const guide=location.hash==='#guide',discord=location.hash==='#discord',companion=location.hash==='#companion';page=linkPage();if(page==='strategies')StrategyUI.syncSection();demo=null;render();if(page==='analytics')refresh();if(guide&&!$('modal').open)Guide.open();if(discord&&!$('modal').open)AutoPost.open();if(companion&&!$('modal').open)Companion.open()})
+ priceInfo();render()
+ DesktopUpdates.init()
+ if(startWithCompanion)Companion.open()
+ refresh();Companion.poll();GuideUpdates.init();Community.init();LocalAI.init()
+ AutoPost.init(startWithDiscord)
+ if(startWithGuide)Guide.open()
+ setInterval(Companion.poll,1100)
+ setInterval(()=>{if(!document.hidden||dirty)sync()},18000)
+ setInterval(refresh,900000)
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();Companion.poll();if(!$('modal').open)AutoPost.refresh();if(Date.now()-(market.checked||0)>900000)refresh()}})
+}

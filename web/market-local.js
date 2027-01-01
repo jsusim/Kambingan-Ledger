@@ -43,6 +43,10 @@ function readTablets(html){
   const family=m[1].toLowerCase()+'-tablet'
   const record=k=>(prices[k]??=[]).push(+m[2])
   record(family)
+  // Only the guaranteed Exile counts. A chance to contain one is a separate suffix.
+  const exiled={irradiated:'irradiatedExile',expedition:'digExile',breach:'breachExile'}[m[1].toLowerCase()]
+  if(exiled&&/\b(?:map is|maps are) inhabited by (?:1|an) additional Rogue Exiles?\b/i.test(label)&&
+     /increased (?:number of rare monsters|rare monsters|monster rarity|rarity of items found|monster effectiveness)|monsters have \d+% increased effectiveness|map has (?:1|an) additional random modifier/i.test(label))record(exiled)
   if(family==='expedition-tablet'&&/additional Verisium Remnant/i.test(label)&&/Monsters have \d+% increased Effectiveness/i.test(label))record('verisium')
   if(family==='expedition-tablet'&&/Expeditions contain 2 buried Strongboxes/i.test(label)){record('dig');record('digWide')}
   if(family==='abyss-tablet'&&/\b(?:1\d|20)% increased chance to lead to an Abyssal Depths/i.test(label))record('depthsOnly')

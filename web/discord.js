@@ -6,19 +6,7 @@ const DiscordReport=(()=>{
  async function send(url,embed){
   const target=endpoint(url)
   if(!target)return {ok:false,message:invalid}
-  const payload=DiscordCore.payload(embed)
-  if(!payload)return {ok:false,message:'This report is too long for Discord. Try hiding optional details.'}
-  try{
-   const response=await desktopPost('/once',target+'\n'+JSON.stringify(payload))
-   if(response.status===429){
-    const delay=Number(response.headers?.get('retry-after')||(await response.json().catch(()=>({}))).retry_after)
-    return {ok:false,message:'Discord is rate limiting requests. '+(delay>0&&isFinite(delay)?'Wait '+Math.ceil(delay)+' seconds before sending again.':'Try again later.')}
-   }
-   if([401,403,404].includes(response.status))return {ok:false,message:'Discord rejected this webhook. Check its permissions or create a new one.'}
-   if(response.status===400)return {ok:false,message:'Discord rejected the report. Use a webhook for a regular text channel.'}
-   if(response.ok&&(await response.json()).id)return {ok:true,message:'Report sent to Discord.'}
-  }catch{/* Never expose the URL or the request error. */}
-  return {ok:false,message:uncertain}
+  return AutoPost.shareOnce(embed,target)
  }
  // Only render the two formatting features we generate. Escape all labels
  // before translating the fixed bold markup to HTML.
@@ -43,9 +31,9 @@ const DiscordReport=(()=>{
    '<div><label class="inline"><input type="checkbox" id="drWealth">Tracked wealth</label></div></div>'+
    '<div class="padtop discordPreview" id="drPreview" aria-label="Discord card preview"></div><textarea id="drPlain" aria-label="Plain text report" rows="5" readonly hidden></textarea>'+
    (settings?'<div class="notice" id="drAudience">Everyone with access to your saved Discord channel can see the report above. Check the preview before sending.</div>':'')+
-   '<div id="drPersonal"'+(settings?' hidden':'')+'><label class="padtop">Discord webhook URL (optional)<input type="password" id="drHook" autocomplete="off" spellcheck="false" placeholder="https://discord.com/api/webhooks/…" aria-describedby="drHint"></label>'+
+   '<div id="drPersonal"'+(settings?' hidden':'')+'><label class="padtop">One-time webhook URL (optional)<input type="password" id="drHook" autocomplete="off" spellcheck="false" placeholder="https://discord.com/api/webhooks/…" aria-describedby="drHint"></label>'+
    '<div id="drHint" class="small">Copy it from Server Settings → Integrations → Webhooks. Keep it secret. This field sends once and does not save the URL.</div></div>'+
-   (example?'':'<div class="padtop"><button class="link" data-action="discordSettings" id="openAuto">Manage automatic reports</button></div>')+
+   (example?'':'<div class="padtop"><button class="link" data-action="discordSettings" id="openAuto">Set up automatic reports</button></div>')+
    '<div id="drStatus" class="small padtop" role="status" aria-live="polite"></div>'+
    '<div class="btnrow"><button type="button" id="drCopy">Copy report</button><button type="button" class="primary" id="drSend" disabled>Send to Discord</button></div>',
    false,()=>{hook.value=''})
@@ -102,7 +90,7 @@ const DiscordReport=(()=>{
    status.textContent=saved?'Sending to saved channel…':'Sending to Discord…'
    let result
    try{
-    result=saved?await AutoPost.shareSaved(embed):await send(hook.value,embed)
+    result=saved?await AutoPost.shareSaved(embed,s):await send(hook.value,embed)
    }catch{result={ok:false,message:uncertain}}
    sending=false
    if($('drSend')!==post)return

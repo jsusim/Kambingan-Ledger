@@ -306,6 +306,32 @@ function isEmpty({width,data},frame,slot){
  }
  return total>count*12&&total<count*75&&bright<count*.004&&squares/count-(total/count)**2>30
 }
+// The 2 × 2 Sac placeholder already has the outline of a Sac. Its dark
+// ridges can survive the generic empty-slot test. Check the icon separately
+// from the first 24 rows used for stack OCR, ignoring the frame as well.
+// An inconclusive check must never create a positive or erase an older count.
+function sacArt({width,data},frame,[a,b]){
+ const {x,y,k}=frame
+ const left=Math.round(x+(a+12)*k),right=Math.round(x+(a+99)*k)
+ const top=Math.round(y+(b+25)*k),bottom=Math.round(y+(b+100)*k)
+ const split=Math.round(y+(b+62)*k),area=(right-left)*(bottom-top)
+ let neutral=0,bright=0,upper=0,lower=0
+ for(let row=top;row<bottom;row++){
+  for(let p=4*(row*width+left),end=4*(row*width+right);p<end;p+=4){
+   const r=data[p],g=data[p+1],blue=data[p+2]
+   const sum=r+g+blue
+   if(sum>285)bright++
+   if(sum>180&&Math.max(r,g,blue)-Math.min(r,g,blue)<38)neutral++
+   // Require violet highlights in both halves as well as the silver body.
+   // Isolated white text, a cursor, or a uniform slot tint cannot suffice.
+   if(blue>=65&&blue-g>=12&&r-g>=4){
+    if(row<split)upper++
+    else lower++
+   }
+  }
+ }
+ return neutral>area*.025&&bright>area*.008&&upper>area*.002&&lower>area*.002
+}
 function scan(pic){
  // On a full game capture, inventory borders or bright HUD lines can crowd
  // every stash row out of the peak list. Retry on the left panel only. The
@@ -326,8 +352,10 @@ function readGrid(pic,match){
  const q={},unreadable=[]
  for(const [i,slot] of g.slots.entries()){
   const [x,y,name]=slot
-  if(edges[i]<2){unreadable.push(name);continue}
+  const sac=name==='Breachlord Sac'
+  if(edges[i]<(sac?3:2)){unreadable.push(name);continue}
   if(isEmpty(pic,frame,slot)){q[name]=0;continue}
+  if(sac&&!sacArt(pic,frame,slot)){unreadable.push(name);continue}
   const count=CurrencyScanner.recognize(pic,frame,x,y)
   if(count!==null)q[name]=count
   else unreadable.push(name)

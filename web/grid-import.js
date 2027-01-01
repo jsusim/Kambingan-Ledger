@@ -306,6 +306,7 @@ const GridImport=(()=>{
     if(old){
      if(!confirm('Delete this snapshot and recalculate the session?'))return
      data.s.frames=data.s.frames.filter(f=>f!==old)
+     ScanReview.forget(data.s,old)
     }
     remove()
     if(old)save()

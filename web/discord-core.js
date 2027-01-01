@@ -8,7 +8,7 @@ const DiscordCore=(()=>{
  }
  // Accept only the incoming webhook formats copied from Discord. Never follow redirects.
  function endpoint(url){
-  const m=/^https:\/\/discord\.com\/api\/(?:v10\/)?webhooks\/([1-9]\d{14,19})\/([A-Za-z0-9_-]{30,250})\/?$/.exec(String(url||'').trim())
+  const m=/^https:\/\/discord\.com\/api\/(?:v10\/)?webhooks\/([1-9]\d{14,19})\/([A-Za-z0-9_-]{30,250})\/?(?:\?wait=true)?$/.exec(String(url||'').trim())
   return m?'https://discord.com/api/v10/webhooks/'+m[1]+'/'+m[2]+'?wait=true':null
  }
  // Keep the copyable version safe to paste in Discord too.
@@ -41,6 +41,7 @@ const DiscordCore=(()=>{
    const b=profitBreakdown(s,r)
    title=value(r.profit)+' div net  ·  '+(Number.isFinite(r.rate)?value(r.rate)+' div/h':'Rate unavailable')
    const timing=[!r.untimed&&r.ms>0?elapsed(r.ms)+' elapsed':'Timing unavailable']
+   if(r.pausedMs&&!r.untimed)timing.push(elapsed(r.pausedMs)+' paused',elapsed(r.activeMs)+' active')
    if(s.maps>0)timing.push(fmt(s.maps,0)+(s.maps===1?' map':' maps'),fmt(r.profit/s.maps)+' div/map')
    description.push(timing.join('  ·  '))
    field('Stash changes · div',[
@@ -54,6 +55,11 @@ const DiscordCore=(()=>{
    if(b.jackpotGains>0){
     field('Without jackpot gains',[bold(value(b.regular)+' div net')+(b.regularRate!=null?'  ·  '+bold(value(b.regularRate)+' div/h'):'')])
    }
+   if(r.pausedMs&&r.activeRate!=null){
+    const active=[bold(value(r.activeRate)+' div/active hour')]
+    if(b.jackpotGains>0)active.push(value(b.activeRegularRate)+' without jackpot gains')
+    field('Active net return',active)
+   }else if(r.pauseWarning)notes.push('Active rate unavailable')
    if(options.items){
     const gains=b.items.filter(x=>x.value>0&&x.delta>0).sort((a,b)=>b.value-a.value).slice(0,3)
     if(gains.length)field('Top gains',gains.map(x=>'• '+(clean(x.name)||'Item')+' × '+fmt(x.delta,0)+'  ·  '+bold(sign(x.value,3)+' div')))
@@ -63,6 +69,8 @@ const DiscordCore=(()=>{
   }else description.push('Baseline only. Scan the same tab again to measure profit.')
   if(options.wealth)field('Tracked wealth',[bold(fmt(r.wealth)+' div')])
   if(r.missing)notes.push(fmt(r.missing,0)+' unpriced '+(r.missing===1?'item':'items')+' excluded')
+  const warnings=typeof ScanReview==='undefined'?0:ScanReview.count(s)
+  if(warnings>0)notes.push(fmt(warnings,0)+' unresolved scan warning'+(warnings===1?'':'s'))
   if(s.frames.some(f=>f.approx))notes.push('Approximate times')
   if(s.priceFallback)notes.push('Saved or fallback prices')
   else if(s.frozen&&s.priceCheckedAt)notes.push('Currency checked '+new Date(s.priceCheckedAt).toISOString().slice(0,16).replace('T',' ')+' UTC')

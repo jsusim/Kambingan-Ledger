@@ -19,7 +19,7 @@ const Batch=(()=>{
  async function read(file){
   const c=await decode(file)
   const pic=pixels(c,[0,0,c.width,c.height]),found=FixedTabs.scan(pic)||CurrencyScanner.scan(pic)
-  let q,tab,notes=[]
+  let q,tab,notes=[],checks=found||{}
   if(found){
    tab=found.tab||'Currency';q=found.q
    if(found.detail)notes.push('Flexible slots only. Use a full Currency screenshot for this tab’s balance.')
@@ -41,10 +41,11 @@ const Batch=(()=>{
    const rows=custom.slots.map(x=>scanSlot(c,x.name,x.r,x.ref))
    const safe=rows.filter(x=>x.ok&&/^[0-9]{1,8}$/.test(x.value))
    q=Object.fromEntries(safe.map(x=>[x.name,Number(x.value)]))
+   checks.unreadable=rows.filter(x=>!safe.includes(x)).map(x=>x.name)
    if(safe.length<rows.length)notes.push('Uncertain · '+rows.filter(x=>!safe.includes(x)).map(x=>x.name).join(', '))
   }
   if(!valid(q))return {error:'No readable counts. Try a clearer image.'}
-  return {tab,q,notes}
+  return {tab,q,notes,checks}
  }
  function gridEntry(grid,checked){
   const stats=GridImport.compute(grid)
@@ -183,6 +184,7 @@ const Batch=(()=>{
    const frames=prepare(ctx.entries,t,data.s.frames,ctx.manual)
    for(const entry of ctx.entries)if(entry.grid)GridImport.remember(entry.grid,entry.tab)
    state=null;data.s.frames.push(...frames)
+   frames.forEach((frame,i)=>ScanReview.record(data.s,frame,ctx.entries[i].checks))
    lastScan='Checkpoint saved · '+frames.length+' tab'+(frames.length===1?'':'s')+' at '+stamp(t)+'.'+(ctx.entries.some(e=>e.notes.length)?' Some slots were skipped. Check the counts in Timeline.':'')
    filterTab='';page='session';closeModal();save();toast('Checkpoint saved')
   }

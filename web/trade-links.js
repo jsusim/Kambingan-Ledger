@@ -94,46 +94,49 @@ const SHOP={
   "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA4WOwWrDMBBEf6XMWYSmJMToln_ILQQhR-uyIEuOVioxRv9elFJwaSCnnR125u0CyTYXgV4Qp8wxQEPoWpLtPaEq5HkiaBz7WeTt1NwMhYF9pvSItQOz2lcy2cR5_tMdYiiBb4VQq4JjaY0OerBeqFntH4E-L79kG9waeF7ADhp0nzxfOW9awOy7br_92HUHKHxZX6hBRw7Q2yeYS1Wv6ieh4uLmZ5hQxp6SiYMpQmISjZYDh8__tHeF0d6beMq91G9RSVeacgEAAA",
   "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzWrDMBCEX6XMWZT0qlveIbdgxBqty4K9crRSqTF696CUgAvJaWf_Zr4dVqhUg9-R1iJJ4UG6oTmUbWV4nMfN7ONC48wFDpPMhfPjoR-EQ3-QmbKU7Z-rJq0qt8pozSGKdccIP9Fs3EedxOCv-zOZNB4Dr0Nzb3c7JMJjNa4xff6VoHUZOYc0hWpsIfNCoqLfcPihuXLnW0Thv04OC_128YJtaEO7A64ojBIpAQAA"
  },
- "irradiatedMod": {
+ "irradiatedExile": {
   "type": "Irradiated Tablet",
+  "exileOnly": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA4WOzWoDMQyEX6XM2YSkJSH1G_TeWwhGibVF4LU3tlwSFr97cEthSwM9afQz82lGUdJaYGekSSVFWBQ-10ynwGgGepsYFm85kxdS9k_vfaUwGCQo5y9vv3KLfiEzZdHbL0BMsUa5VEZrBl5KT_SwA4XCfdSfKrCH-QdP0S-BhxniYcHXKchZdNUN7mW7XW92--f9Kww-KVTu1FEi7OYB59jMf_lT4erT6ru4WMcTZ5cGVwsXl3kkiRI__tLWBiNdu3jIPbY7OI8_T3gBAAA",
   "uses": 10,
   "rolls": [
    {
-    "affix": "of Undertaking",
-    "label": "additional random map modifier",
+    "affix": "Exiled",
+    "label": "additional Rogue Exile",
     "min": "1",
     "range": "1"
    }
   ],
-  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA4WOzWoDMQyEX6XM2YSmJGTxG_TeWwhGibVF4LW3tlwSFr97cUphSwM9afQz82lBUdJaYBekWSVFWBS-1EznwGgGepsZFq85kxdS9k9vfaUwGCUo57u3X7lVv5KZsujtFyCmWKN8VEZrBl5KT_SwI4XCfdSfKrDH5QdP0a-BxwXiYcHXOchFdNMNbj8M--3LbjjA4JNC5Q6dJMJuH2BOzfwXPxeuPm2-i4t1OnN2aXS1cHGZJ5Io8f0v7dlgomsXD7mn9gVFQoP7dwEAAA",
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA4WP3WqEMBBGX6XMtSwxGs3mDXrfu0Uka8YS0MTmp-wiefeSloKlileZTM58Z7KCDzJED2IFuwRtDQjwOEQn7xNCKiA8FwQBr85JpWVA9fKWnwIUMOopoPuezVS_uW9KJ50Ozz8CY000-iMipFSA0j4nKhCjnDzmVl7Kg7itv3pp1FZ4W0ErEICPZdKDDpc80FeMkbLhlF-hgE85RczWWRsQ5Y6nS8VZ_uIxKnv5OXoT5zu63o599Oh7h7PURpv3_zZSwCwfuTjxDjaasLvt2V_ba1UyRjiFHLdD1GVNG1bx6pCgpGGMEFpeD4mKNIRQ3h4SjHNW0pq3kLrUpS91WibCUAIAAA",
   "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzQrCMBCEX0XmHESveQPv3koJK9nKQrup-RFLybtLFKGCnnb2b-ZbkTLlkmBXhDlLUFiQLqgGeZkZFqcYyQtl9rszXUbOMBhkzBxfX-3KbfqNjBQlL1_WGrSo3AqjVgMvqTl62IHGxG3UcBJst37iSf02sOur-btbIR4Wc-Liw_5dnJbpwtGFwZXEyUWeSFT0CoM7jYUb3yQKezwYTPRo4gdbX_v6BPkhISEuAQAA"
  },
- "digMod": {
+ "digExile": {
   "type": "Expedition Tablet",
+  "exileOnly": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA4WO3WoCMRCFX6Wc6yBasdjc9w16JxKimS0D2SRmEllZ8u4lSmFLhV7N3znnmxlSbKkCPSOmwjFAQ-hcsz15QlMot0TQ-JgSOe6Cl89-KlAY2BfKd29XmcW8aLPNXG6_ACGGGvhSCa0pOJae6KAH64X6qj8l0If5B2-DWwIPM9hBg6bk-cxl1Q1mu9utN2_71_07FK7WV-rUkQP05gnn2NR_-Umourh6FBPqeKJs4mCqkJhMo-XA4esvba0w2qk3T7nH9g2ltVLYeAEAAA",
   "uses": 10,
   "rolls": [
    {
-    "affix": "of Undertaking",
-    "label": "additional random map modifier",
+    "affix": "Exiled",
+    "label": "additional Rogue Exile",
     "min": "1",
     "range": "1"
    }
   ],
-  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA4WOS2oDMRBErxJqLYwdbDJonxtkZ4yQrR7ToJEUfcKYQXcPnRAYY0NW_auq1wtKtbUV6AUxVY4BGoUuLduzJ3SFeksEjfc5kWMRvHzIqUJhZF8p_3hFZVbzqs02c73dAUIMLfBnI_Su4LhIooMerS8kK3mqQB-XP7wNbg08LmAHDZqT5wvXjRjMYRgOu9f98AaFL-sbCXTiAL17gjl19V98KtRc3PwWE9p0pmziaFqhYjJNlgOH6yNtqzDZWZqn3FP_Bk5XYER3AQAA",
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA4WPwW6EIBCGX6WZs9kAiiL3vkFvG2NYHRsSBSvQuDG8e0ObJjbVeGIYvvm_YQPnlQ8O5AZ29toakOCwC4t6jAgxA_-cESS8rjP2OgEvb-nJQwaDHj0u37OJanf3XbmoRfvnH4GxJhj9ERBizKDXLiX2IAc1OkyttJQDed9-9cr0e-F9A92DBFznUXfa39JAm3NOaCmYqCGDTzUGTNZJG5D0wNPE7Cp_dhh6e_s5WhOmBy6tHdrg0LULTkobbd7_20gGk1pTceHtbDD-cNurv1Z1TjkngkGKOyAKWrCS5yI_JRgpOSeE0fqUyElJCBPVKcGF4JQVooLYxCZ-AVA4sb5QAgAA",
   "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3VOywrCMBD8FZlzEL3m7h94KyWsZCsL7abmIZaSf5coQgU97ezM7sysSJlySbArwpwlKCxIF1SDvMwMi9NjZi9N2p3pMnKGwSBj5vj6aldus29gpCh5-bLWoEXlVhi1GnhJzdHDDjQmblSrk2C79RNP6reBXV_NX22FeFjMiYsP-_dwWqYLRxcGVxInF3kiUdErDO40Fm79JlHY48FgokcDP7r1ta9P5KHl4C4BAAA"
  },
- "breachMod": {
+ "breachExile": {
   "type": "Breach Tablet",
+  "exileOnly": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA4WOUUsDMRCE_4rMcyitUql59Df4VkpIL3u6kNuc2URajvx3iSKcWPBpZ4ed-XaBFl-qwi5Ic-EksFAaavbnSGgG5ToTLJ4z-eHt7qXbBQYjx0L5K9cv3Gpfyewzl-uvcklShd8roTWDwNobA-zoo1K3-kMKe1x-0F7CGnhcwAEWdJkjD1w2PeAe9vvt7vFwf3iCwYePlTp1YoHd3eCcmvmvf1aqIW2-h5M6nSm7NLqqpC7T5FlYXv_StgaTv3Rxk3tqnxkoCEt0AQAA",
   "uses": 10,
   "rolls": [
    {
-    "affix": "of Undertaking",
-    "label": "additional random map modifier",
+    "affix": "Exiled",
+    "label": "additional Rogue Exile",
     "min": "1",
     "range": "1"
    }
   ],
-  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA4WOUUsDMRCE_4rMcyhWLB559Df4VkrYXvZ0IZec2URajvx3iSKcWPBpZ4ed-XaFFipVYVekpUiKsFAea6ZzYDSDcl0YFs-ZaXy7e-l2gcEkoXD-yvULt9k3MlOWcv1VHlOsUd4rozUDL9obPexEQblb_SGFPa4_aIp-CzyuEA8LvixBRim7HnCHYTjsHx6HJxh8UKjcobNE2P0NzKmZ_-oX5erT7nu4WOczZ5cmV5XVZZ5JosTXv7R7g5kuXdzkntonw3YCF3MBAAA",
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA4WP3WqEMBBGX6XMtSwxGo253Gfo3SKS1bENaGLzU3aRvHtJS8FSxatMhjPfmVnBeemDA7GCWbwyGgQ47IOV9wkhZuCfC4KAq0XZv7-8praHDEY1ebTfc4noNv9NaaVV_vknXBsdtPoICDFmMCiXEgcQo5wcplZayIG4rb9qqYet8LaCGkAAPpZJ9cpf0kBXMEbyilPeQAafcgqYrLPSIPIdTxuzs_zFYRjM5efpdJjvaDszdsGh6yzOUmml3_7bSAazfKTixNuboP3utme31k2RM0Y4hRS3Q5R5SStW8OKQoKRijBCaN4dEQSpCKK8PCcY5y2nJa4htbOMX_YmdeUwCAAA",
   "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzYrCQBCEX0XqPIhe5-gz7C2EoXU6a0PSE-dHDGHefZkVIYKeuvqv6luRMuWSYFeEOUtQWJAuqAZ5mRkWp8h0ue5-6DxyhsEgY-b4_9Eu3KbfyEhR8vJmq0GLyq0wajXwkpqjhx1oTNxGDSXBdusrmtRvA7u-mq-7FeJhMScuPuyfxWmZzhxdGFxJnFzkiURFf2Fwp7Fw45tEYY8Hg4keTXxg62tf_wA8ucRZKgEAAA"
  },
  "nukePits": {
