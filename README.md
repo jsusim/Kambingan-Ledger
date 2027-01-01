@@ -4,7 +4,7 @@
 
 **Track how much you earn per hour in Path of Exile 2.** Take a stash snapshot before and after farming. Kambingan Ledger compares your stack counts, values the changes in Divine Orbs, and saves each run on your PC.
 
-**[Download the Windows x64 beta](https://github.com/jsusim/Kambingan-Ledger/releases/tag/v1.2-beta)** · [Setup and upgrades](START-HERE.txt) · [Build from source](BUILD.md) · [Report an issue](https://github.com/jsusim/Kambingan-Ledger/issues)
+**[Download the Windows x64 beta](https://github.com/jsusim/Kambingan-Ledger/releases/tag/v1.2-beta)** · [Setup and upgrades](START-HERE.txt) · [Build from source](BUILD.md) · **[Report a bug on Discord](https://discord.gg/C5jCtRMy2)** · [GitHub Issues](https://github.com/jsusim/Kambingan-Ledger/issues)
 
 Version **1.2 beta** targets **Conquerors of Wraeclast**. The desktop tracker works without a ChatGPT subscription, an API key, or a separate capture companion.
 
@@ -50,9 +50,13 @@ The beta is unsigned. Windows may show an unknown publisher warning. Leave your 
 
 ## Privacy and bug reports
 
+[Join the Kambingan Ledger Discord](https://discord.gg/C5jCtRMy2) to report bugs, missed items or incorrect counts. You can also [open a GitHub issue](https://github.com/jsusim/Kambingan-Ledger/issues).
+
+Include your Ledger version, what you did, what you expected and what happened. For scan issues, add your display resolution, stash tab type and the expected and observed counts.
+
 F8 captures the visible game client, including overlays. Hide private information before capturing. Recognition runs locally. Market and guide updates use public websites. Discord posts go to the channel you configure.
 
-When [filing an issue](https://github.com/jsusim/Kambingan-Ledger/issues), include the Ledger version, display resolution, stash tab type, expected count and observed count. Crop or redact images. **Never publish a webhook URL, database, private history export or account credentials.**
+Crop or redact screenshots before sharing them on Discord or GitHub. **Never publish a webhook URL, database, private history export or account credentials.**
 
 ## Support Kambingan Ledger
 
