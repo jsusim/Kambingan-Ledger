@@ -17,6 +17,7 @@ static void answer(uintptr_t c,int s,const char *type,const void *data,size_t n)
     memcpy(response,data,n);response[n]=0;status=s;
 }
 #include "network.h"
+DWORD GetLastError(void){return 0;}
 /* Storage stubs stand in for the same aux key used by the application. */
 static int klWrite(int,int,const void *,int);
 static void *klRead(int,int,size_t *,int *);

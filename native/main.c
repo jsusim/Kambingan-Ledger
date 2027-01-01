@@ -17,6 +17,9 @@ static void route(uintptr_t c,const char *method,const char *path,char *body,siz
   if(klEqual(path,"/community")||klPrefix(path,"/community/"))return communityRead(c,path);
   if(klEqual(path,"/ai/cache"))return klReadState(c,5,0);
   if(klEqual(path,"/ai/models"))return aiModels(c);
+  if(klPrefix(path,"/updates/"))return updateRoute(c,path);
+  if(klEqual(path,"/backups"))return klBackups(c);
+  if(klPrefix(path,"/backup?id="))return klBackupRead(c,klNumber(path+11));
   if(klEqual(path,"/state"))return klReadState(c,0,0);
   if(klPrefix(path,"/older?step="))return klReadState(c,0,klNumber(path+12));
   if(klEqual(path,"/quotes"))return klReadState(c,1,0);
@@ -26,6 +29,7 @@ static void route(uintptr_t c,const char *method,const char *path,char *body,siz
   if(klPrefix(path,"/feed/"))return feedRoute(c,path);
  }else if(klEqual(method,"POST")){
   if(klEqual(path,"/community"))return communityPost(c,body,n);
+  if(klPrefix(path,"/backup?rev="))return klResult(c,klBeforeRestore(klNumber(path+12)));
   if(klEqual(path,"/ack"))return hotRoute(c,path,body);
   if(klEqual(path,"/hook"))return klSetHook(c,body,n);
   if(klEqual(path,"/once")||klEqual(path,"/post"))return klSend(c,klEqual(path,"/once"),body,n);

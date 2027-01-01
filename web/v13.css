@@ -1,0 +1,29 @@
+.klToolbar{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px 20px;padding:12px 0 0}
+.klToolbar button.link{color:var(--sub);font-size:.84rem}
+.klToolbar button.link:hover{color:var(--accent)}
+main.shell .title{padding-top:16px}
+.klBanner,.klVerify{padding:14px 18px;border:1px solid #376258;border-radius:12px;margin:14px auto;background:#132c2d}
+.klBanner{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:15px}
+.klButton{display:inline-flex;align-items:center;justify-content:center;min-height:41px;padding:8px 14px;border:1px solid #3d7466;background:#153634;color:var(--accent);border-radius:9px;text-decoration:none;font-weight:600;font-size:.9rem}
+.klButton:hover{background:#234943}
+.klUpdate p,.klCheck p{margin:8px 0}
+.klVerify{border-color:#705734;background:#281f17;overflow-wrap:anywhere}
+.klVerify b,.klEstimate summary{color:var(--amber)}
+.klVerify small,.klUpdate small,.klCheck label{color:var(--sub)}
+.klCheck{padding:16px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.klCheck h3{margin-bottom:8px}
+.klFields{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-bottom:12px}
+.klFields label{flex:1 1 155px;margin:0;min-width:0}
+.klFields input{width:100%}
+.klReport{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px;margin-top:12px}
+.klReport label{margin:0;min-width:0}
+.klReport select{width:100%}
+#bugPreview{width:100%;display:block;border:1px solid var(--line);background:#0b141f;color:#dbedff;resize:vertical;font:14px/1.45 Consolas,monospace;padding:12px;margin:6px 0;border-radius:8px}
+.klEstimate{max-width:560px;overflow-wrap:anywhere}
+.klEstimate summary{cursor:pointer}
+.klDispatch{margin:14px 0;padding:12px 14px;border-radius:10px;border:1px solid #345456;background:#13262c}
+.klDispatch b{color:var(--accent)}
+.klDispatch .small{margin-top:4px}
+.klDelivery{max-width:510px;margin-top:6px;line-height:1.55;overflow-wrap:anywhere}
+.klDelivery button{margin-left:8px}
+#hookNote:not(:empty){padding:10px 12px;background:#10241f;border:1px solid #315c52;border-radius:9px;margin-top:12px}

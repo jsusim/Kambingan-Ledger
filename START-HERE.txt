@@ -1,15 +1,76 @@
 KAMBINGAN LEDGER DESKTOP
-Windows x64 | 1.2 beta | Conquerors of Wraeclast
+Windows x64 | 1.3 | Conquerors of Wraeclast
 
-UPGRADING FROM DESKTOP 1.0 OR 1.1
+UPGRADING FROM AN EARLIER DESKTOP BUILD
 1. Wait for all captures to process and check for the saved indicator.
    In History, use Back up history to keep a separate copy of your runs.
 2. Close the dashboard and choose Exit from the old crystal tray menu.
 3. Extract this ZIP to a new folder and run KambinganLedger.exe as the
    same Windows user. The app opens your existing local database. Keep
    your current data in place. No restore or folder pairing is needed.
+   After upgrading, continue with v1.3. Older builds can block saves when
+   they encounter the newer database version.
 4. Open Strategies > Community. An existing schedule carries over.
    Choose Every 12 hours (default), Every 24 hours or Manual only.
+
+WHAT TO CHECK IN 1.3
+* Open Session > Discord and paste the webhook from a regular text channel.
+  Choose the details to include and select Save & enable auto-reports.
+  Look for Discord · Auto next to the session. Existing saved destinations
+  can be kept by leaving the URL blank. Save with auto off stops session
+  reports. Strategy market alerts have their own checkbox.
+* Test webhook sends a sample only. To test a saved destination, reopen
+  Discord settings, leave the URL blank, and choose Test webhook.
+  If neither the sample nor the finished report arrives, note the Windows
+  or Discord error code. Share only that code when asking for support.
+  For a missing or invalid webhook, copy a fresh URL from the intended
+  text channel, test it in this app and save it after the sample arrives.
+  If delivery is unconfirmed, check the channel before trying again.
+* Finish a run with at least one snapshot. If the price check fails, retry
+  or choose Finish with saved prices. Wait for the run to appear in History.
+  Each new finish shows the automatic delivery result or reason it skipped.
+* Check the channel before Retry report to avoid duplicates. A changed
+  webhook or sharing settings apply to retries. For an older missed run,
+  open History > Share to Discord, review the preview and choose Send to
+  saved channel. Changing settings or restoring history never posts an
+  older report automatically.
+* The standalone app needs its own saved webhook for this Windows account.
+  A URL used for a one-time share, the website or a different Windows user
+  does not configure this app.
+* Fragments scans check for Breachlord Sac artwork beneath the number.
+  If the slot is unclear, the new count stays out of the totals. Review
+  counts > Confirm empty records zero. Otherwise enter the actual total.
+  If an earlier scan was wrong, use Timeline > Review on each affected
+  snapshot in the active run. Set the correct count and choose Save counts.
+  A later scan alone cannot repair the opening balance. Archived runs
+  remain unchanged.
+* Session > Review counts flags uncertain slots and large changes. Enter
+  the full item count on the tab at the original time, including all stacks.
+  Scanning later adds a new checkpoint. It cannot prove an older balance.
+  If you finish with unresolved checks, choose Finish as an estimate. The
+  warning remains in History and any Discord report you choose to send.
+* Use Pause timer to start a break. Resume before your next capture.
+  Your main Div/hour still includes all elapsed time. The active rate
+  removes breaks inside the measured run. A scan during a break or an
+  uncertain time can hide that rate. Pausing the timer leaves F8 available.
+* Look for Desktop v1.3 > Updates above the dashboard. Optional
+  release checks run daily and reviewed guide checks every 12 hours.
+  New installs check for stable builds. Upgrades keep your preferences.
+  To receive beta notices, enable Include beta releases under Updates.
+  Each has its own switch. Check both now runs the two checks on demand.
+  The app uses public HTTPS requests to api.github.com and
+  raw.githubusercontent.com while the dashboard is open. If offline,
+  existing guides remain available. No installer runs automatically.
+* Choose View update to see a release on GitHub, Remind tomorrow to
+  defer it for 24 hours, or Skip version to hide only that release.
+* The bundled v0.38 guide includes Hilda and Rogue Exile corrections.
+  The reviewed JSON feed must be published separately by the maintainer.
+  Until then the guide check may be unavailable. This does not affect
+  existing community checks, local AI or farming.
+* Report a bug builds a preview from preset choices and basic app status.
+  Copy the report and fill in the two prompts after pasting into Discord.
+  No report, screenshot or webhook URL goes to the support server
+  automatically. Join at https://discord.gg/qu4JAzJkyA
 
 COMMUNITY GUIDE UPDATES
 * Leave the crystal running in the Windows notification area. The updater
@@ -134,16 +195,23 @@ PRIVACY AND BACKUPS
 * Data is kept under %LOCALAPPDATA%\Kambingan Ledger\Ledger.sqlite3.
   The last 12 save versions share this database. Keep a separate copy
   using History > Back up history. JSON exports are private and readable.
+* Before the new app starts saving to an older ledger and before a
+  history replacement, Ledger copies the last saved state into a separate
+  Backups.sqlite3 file in the same folder. History > Restore history >
+  Automatic backup lists up to 4 upgrade and 8 restore copies. Review the
+  preview before confirming. A restore replaces runs and price overrides.
+  If an upgrade backup fails, export history, check free space and folder
+  access, then exit from the tray and restart before adding any new scans.
 * Share the original application ZIP only. Do not share your JSON or database.
 * Prices use public HTTPS requests to poe.ninja, poe2economy.com,
   poe2fun.com and www.poe2way.com. Cached or bundled reference prices are
   available offline. The community checks run independently of the website.
 * Discord is optional. Open Discord, enter your own webhook once, choose
-  the details to share and use Test webhook to send a sample. Enable
-  "Send each finished session" if wanted, then save. Windows protects the
+  the details to share and use Test webhook to send a sample. Choose
+  Save & enable auto-reports for future runs. Windows protects the
   saved URL for this user. Anyone in that channel can read sent reports.
 
-BETA NOTES
+WINDOWS BUILD NOTES
 Designed for Windows 10/11 x64 with a current Edge or Chrome installation.
 The executable is unsigned. Windows may show an unknown publisher warning.
 Do not disable security protections. The package includes SHA256.txt for

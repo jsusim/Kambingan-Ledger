@@ -23,7 +23,10 @@ const StrategyAnalytics=(()=>{
   if(unknown.length)return {reason:'No price for '+r.rows.find(x=>slug(x.name)===unknown[0][0]).name+(unknown.length>1?' and '+(unknown.length-1)+' more':'')}
   if(r.rate==null)return {reason:'Needs a matching priced stack'}
   const b=profitBreakdown(s,r,threshold)
-  return {profit:r.profit,gross:r.net,regular:b.regular,jackpots:b.jackpotGains,items:b.items,quality:[...quality]}
+  if(s.scanIssues?.length)quality.add("estimated · unresolved scans")
+  if(r.pauseWarning)quality.add('uncertain active time')
+  return {profit:r.profit,gross:r.net,regular:b.regular,jackpots:b.jackpotGains,items:b.items,quality:[...quality],
+   pausedMs:r.pausedMs,activeMs:r.activeMs,activeRate:r.activeRate,activeRegularRate:b.activeRegularRate}
  }
  function combine(rows){
   const sum=f=>rows.reduce((acc,x)=>acc+f(x),0)
@@ -32,9 +35,13 @@ const StrategyAnalytics=(()=>{
   const jackpots=sum(x=>x.value.jackpots)
   const maps=count&&rows.every(x=>x.s.maps>0)?sum(x=>x.s.maps):null
   const rate=n=>ms?n*hour/ms:null
+  // Sum durations before division. Never drop a run to produce a better active rate.
+  const pausedMs=sum(x=>x.value.pausedMs),activeMs=ms-pausedMs
+  const active=n=>activeMs&&rows.every(x=>x.value.activeRate!=null)?n*hour/activeMs:null
   const paired=rows.filter(x=>x.change!=null)
   return {rows,count,ms,cost,adjust,maps,net,gross,regular,jackpots,active:rows.some(x=>!x.index),
    netRate:rate(net),grossRate:rate(gross),regularRate:rate(regular),perMap:maps?net/maps:null,
+   pausedMs,activeMs,activeRate:active(net),activeRegularRate:active(regular),
    roi:count&&rows.every(x=>x.s.costs>0)?net*100/cost:null,
    matched:paired.length,change:paired.length?paired.reduce((n,x)=>n+x.change,0):null}
  }
@@ -147,7 +154,7 @@ const StrategyAnalytics=(()=>{
  function leaderboard(list){
   const {sort}=filters,max=Math.max(1e-10,...list.map(g=>Math.abs(g[sort]||0)))
   return `<div class="panel an-board"><div class="row"><div><h2>Strategy rankings</h2>
-    <small>${filters.mode==='live'?'Latest available prices':'Prices saved at the end of each run'} · Consistent excludes gains on items worth ≥ ${GuideForecast.cutoff()} div each.</small></div>
+    <small>${filters.mode==='live'?'Latest available prices':'Prices saved at the end of each run'} · Hourly rankings include breaks. Consistent excludes gains on items worth ≥ ${GuideForecast.cutoff()} div each.</small></div>
     <label>Rank by <select id="anSort">${options(metrics,sort)}</select></label></div>
    <div class="table"><table><thead><tr><th>Strategy</th>${Object.entries(metrics).map(([k,title])=>`<th ${k===sort?'aria-sort="descending" class="pos"':''}>${title}${k===sort?' ↓':''}</th>`).join('')}<th>Price effect</th></tr></thead>
     <tbody>${list.map((g,i)=>{
@@ -175,10 +182,11 @@ const StrategyAnalytics=(()=>{
     <div class="hl"><b class="${tone(g.net)}">${money(g.net)} div net</b>
     <span class="small">${g.maps?fmt(g.maps)+' maps · ':''}${elapsed(g.ms)} elapsed${g.count===1?' · Single run':''}</span></div></div>
    <p class="small">${money(g.gross)} div stash change &nbsp; · &nbsp; ${fmt(g.cost)} div outside costs &nbsp; · &nbsp; ${money(g.adjust)} div adjustments</p>
+   ${g.pausedMs?`<p class="small">${elapsed(g.pausedMs)} paused · ${elapsed(g.activeMs)} active · ${g.activeRate==null?'Active rate unavailable for one or more runs':`<b>${fmt(g.activeRate)} net div/active hour</b> · ${fmt(g.activeRegularRate)} without jackpot gains`}</p>`:''}
    ${quality.size?`<p class="small gold">Review estimates · ${[...quality].join(' · ')}</p>`:''}
    ${jackpotItems.size?`<div class="an-gains"><b>Jackpot gains excluded from consistent div/h</b>${[...jackpotItems.values()].map(v=>`<span>${esc(v.name)} × ${fmt(v.qty,0)} &nbsp; ${money(v.div)} div</span>`).join('')}</div>`:''}
    <div class="table"><table><thead><tr><th>Run</th><th>Time</th><th>Maps</th><th>Cost</th><th>Net at finish</th><th>Live net</th><th>Consistent div/h</th>${sample?'':'<th>Report</th>'}</tr></thead>
-    <tbody>${g.rows.map(x=>`<tr><td>${esc(x.s.title)}<small>${x.index?stamp(x.end):'Current run'}${x.s.priceFallback?' · fallback at finish':''}</small></td><td>${elapsed(x.ms)}</td><td>${fmt(x.s.maps||null)}</td><td>${fmt(x.s.costs)} div</td>
+    <tbody>${g.rows.map(x=>`<tr><td>${esc(x.s.title)}<small>${x.index?stamp(x.end):'Current run'}${x.s.priceFallback?' · fallback at finish':''}</small></td><td>${elapsed(x.ms)}${x.value.pausedMs?`<small>${elapsed(x.value.activeMs)} active</small>`:''}</td><td>${fmt(x.s.maps||null)}</td><td>${fmt(x.s.costs)} div</td>
      ${[x.finish,x.live].map(v=>v.reason?`<td title="${esc(v.reason)}">—</td>`:`<td class="${tone(v.profit)}">${money(v.profit)} div</td>`).join('')}
      <td>${fmt(x.value.regular*hour/x.ms)}</td>${sample?'':`<td><button class="link" data-report="${x.index}">${x.index&&x.s.frozen?'At finish':'Session'}</button></td>`}</tr>`).join('')}</tbody></table></div>
    <div class="row sep"><h3>Price impact by item</h3><small>${runs(g.matched)} with both prices · ${money(g.change)}${g.matched?' div':''}</small></div>
@@ -211,6 +219,7 @@ const StrategyAnalytics=(()=>{
    <h3>Gross and net</h3><p>Gross is the change in tracked quantities valued at a single set of prices. Net adds adjustments and subtracts outside costs in div as entered. Don’t deduct a cost twice if it already left a tracked tab.</p>
    <h3>Consistent div/hour</h3><p>Each item worth at least ${GuideForecast.cutoff()} div per unit qualifies. After combining tabs within a run, only positive net gains on those items are removed. Losses stay in. Changing price modes can move an item across the threshold. The cutoff applies to Analytics and strategy forecasts in this browser. Saved run reports and exports keep the 25 Div rule. Stash counts alone can’t distinguish drops from trades or gifts.</p>
    <h3>Rankings and price effect</h3><p>Rates divide totals by the combined time from first to last snapshot per run, including breaks. The date filter uses the last snapshot. End and live quotes must both be available for price effect. Unchanged opening inventory has no effect.</p>
+   <p>Strategy details also show net return per active hour when you record breaks. Only the portions between the first and last scans are deducted. If an included run has scans during a break or approximate times in a run with breaks, the combined active rate stays blank.</p>
    <p>Net per map requires a map count on every included run. ROI is total net divided by total outside costs, shown as a percentage when all included runs have positive recorded costs. Missing prices for net changes, unpaired occupied stacks, missing labels or ambiguous times keep a run out of rankings.</p></div>`)
  }
  function assign(index){

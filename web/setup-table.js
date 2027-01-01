@@ -39,7 +39,7 @@ const SetupTable=(()=>{
  const refList=pairs=>pairs.map(([label,url])=>external(url,label)).join(' · ')
  const sourceFor=r=>r.refs.map(i=>ENCOUNTER_REFS[i])
  function planModel(r){
-  const revised=Community.revise(r,ROUTE_NOTES[r.id]),notes=revised.notes,mods=[],slots=[]
+  const revised=Community.revise(r,GuideSync.notes(r.id)),notes=revised.notes,mods=[],slots=[]
   r=revised.r
   for(const [count,k,flag] of r.slots){
    const item=SHOP[k],name=rollName(k,item),opt=optional(k,flag)
@@ -48,6 +48,7 @@ const SetupTable=(()=>{
    if(item.name)mods.push(['roll',name,unique[k]])
    for(const f of item.rolls)mods.push(['roll',f.affix,(f.min===f.range?f.min:f.min+'+')+' '+f.label])
   }
+  if(r.id==='city-mixed')mods.push(['roll','Per Exiled tablet','Also target one of rare count, monster rarity, effectiveness, item rarity or a random map modifier.'])
   if(r.id==='mainland'){
    slots.push('Travel · No tablets','Tower · Optional The Grand Project · 1/1')
    mods.push(['roll','The Grand Project','Grants access to nearby maps on Tower completion. Use one safe modifier on the tower waystone to open a slot.'])
@@ -76,12 +77,12 @@ const SetupTable=(()=>{
   return `<details class="stTrades"><summary>Trade links</summary>${keys.map(k=>{
    const o=SHOP[k]
    return `<div>${external(o.target,rollName(k,o)+' · '+full(o))}${o.rolls.length?'<small>'+o.rolls.map(f=>esc(f.affix)+' '+esc(f.min)+(f.range===f.min?'':'+')).join(' · ')+'</small>':''}
-    ${external(o.base,'Any roll')}</div>`
+    ${o.exileOnly?external(o.exileOnly,'+1 Exile only'):external(o.base,'Any roll')}</div>`
   }).join('')}${check?'<p>'+esc(check)+'</p>':''}</details>`
  }
  const details=(name,body)=>`<details><summary>${esc(name)}</summary>${body}</details>`
  function cells(r){
-  const plan=r.plan&&byId(r.id),notes=plan&&ROUTE_NOTES[r.id]
+  const plan=r.plan&&byId(r.id),notes=plan&&GuideSync.notes(r.id)
   return [
    `<div class="stKicker">${esc(r.group)}</div><strong>${esc(r.name)}</strong><p>${esc(r.goal)}</p>
     ${plan?`<button class="link" data-plan="${r.id}">Full guide →</button>`:`<button class="link" data-encounter="${r.id}">View setup</button>`}`,
@@ -107,10 +108,11 @@ const SetupTable=(()=>{
     <p class="small">Patch 1.0.1 reference. Check the Map Device for requirements. These choices do not change the strategy forecast.</p></div>`,true)
  }
  function briefing(r){
-  const n=ROUTE_NOTES[r.id],rows=(related[r.id]||[]).map(id=>ENCOUNTERS.find(x=>x.id===id))
+  const n=GuideSync.notes(r.id),review=GuideSync.status(),rows=(related[r.id]||[]).map(id=>ENCOUNTERS.find(x=>x.id===id))
   return `<section class="stBrief">
    <div class="row"><strong>Before you open the map</strong><a href="#strategies/setups">Compare setups →</a></div>
    <p>${esc(n.prep)}</p>
+   <p class="small">${review.source} route notes · Revision ${review.revision} · ${esc(review.date)}${review.blocked?' · Check game patch before using these notes.':''}</p>
    <div class="stBriefActions"><button data-provisions="${r.id}">Plan supplies</button><button class="link" data-basics="slots">Waystone &amp; tablet crafting</button></div>
    ${rows.length?`<div class="stRelated"><div class="stSmall">${r.id==='lineage'?'Lineage boss setups':'Related mainland encounters'} · separate from the estimate</div>
    ${rows.map(x=>`<button data-encounter="${x.id}">${esc(x.name)}</button>`).join('')}</div>`:''}

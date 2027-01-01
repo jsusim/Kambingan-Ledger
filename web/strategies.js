@@ -93,7 +93,7 @@ const StrategyUI=(()=>{
     <div class="piece" aria-hidden="true"><svg viewBox="0 0 32 40" width="24" height="30" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m16 1 12 8v22l-12 8L4 31V9Z"/><path d="m16 6 8 6v16l-8 6-8-6V12Z" opacity=".6"/><path d="m16 11 6 9-6 9-6-9Z" fill="currentColor" fill-opacity=".17"/><path d="M16 11v18M10 20h12"/></svg></div>
     <div class="shopText"><strong>${count}× ${esc(o.name||o.type)} · ${o.uses}/${o.uses}</strong>${optional||k==='forest'?'<span class="opt">Optional</span>':''}
     ${o.name?'<div class="gold small">'+uniqueNote+'</div>':o.rolls.map(f=>`<div class="roll"><strong class="affixName">${esc(f.affix)}</strong> · <b>${f.range===f.min?f.min:f.min+'+'}</b> ${esc(f.label)} ${f.range===f.min?'':`<span>${esc(f.range)}</span>`}</div>`).join('')}</div>
-    <div class="buyGroup">${external(o.target,o.name?'Find unique':'Buy on PoE 2 Trade','buy')}${external(o.base,o.name?'All sellers':'Any roll','widen')}</div></div>`
+    <div class="buyGroup">${external(o.target,o.name?'Find unique':'Buy on PoE 2 Trade','buy')}${o.exileOnly?external(o.exileOnly,'+1 Exile only','widen'):external(o.base,o.name?'All sellers':'Any roll','widen')}</div></div>`
   }).join('')
  }
  function runStart(route){
@@ -124,7 +124,7 @@ const StrategyUI=(()=>{
  const icon=(id,size=24)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.5" fill="none"><path d="${drawings[id]}"/></svg>`
  function detail(r,fit){
   const special=!!r.tab,sectionInfo=FARM_SECTIONS[r.tab]
-  const revised=Community.revise(r,ROUTE_NOTES[r.id]),notes=revised.notes
+  const revised=Community.revise(r,GuideSync.notes(r.id)),notes=revised.notes
   r=revised.r
   const top=!special&&fit.sorted[0].id===r.id
   const history=runSummary(r.id)
@@ -173,7 +173,7 @@ const StrategyUI=(()=>{
     ${!special&&(risky||cfg.funds==='low')&&!['hideouts','mainland','castle','lineage'].includes(r.id)?'<p class="small">Start with a single tablet from the first row if the map allows it. The full shopping list is shown for comparison.</p>':''}
     ${tradeRows(r)}
     ${r.upgrade?`<div class="alternateTrade">${external(SHOP[r.upgrade[0]].target,r.upgrade[1])}</div>`:''}
-    ${r.id==='mainland'?'<div class="small sep">Check for a full 1/1 use before purchasing. The tablet is consumed on use.</div>':`<div class="small sep">Searches use the highlighted minimums per tablet. Gold labels are affix names. Grey numbers show each roll’s range. ${external('https://ninthskygames.com/en/poe2/guides/poe2-tablet-guide','Tablet affixes')} · Trade searches require full charges, even with “Any roll”. That link removes only the modifier requirements and includes offline listings. Sign in to Trade if prompted.</div>`}
+    ${r.id==='mainland'?'<div class="small sep">Check for a full 1/1 use before purchasing. The tablet is consumed on use.</div>':`<div class="small sep">Searches use the highlighted minimums per tablet. Gold labels are affix names. Grey numbers show each roll’s range. ${external('https://ninthskygames.com/en/poe2/guides/poe2-tablet-guide','Tablet affixes')} · ${r.id==='city-mixed'?'All three Exiled tablet searches require 10/10 charges. The +1 Exile only links drop the secondary condition.':'Trade searches require full charges, even with “Any roll”. That link removes only the modifier requirements and includes offline listings.'} Sign in to Trade if prompted.</div>`}
    </div>
    <div class="panel"><h2>How to run it</h2><ol class="routeSteps">${r.steps.map(s=>`<li>${s}</li>`).join('')}</ol>
     <div class="soft"><h3>Bring along</h3><p>${r.kit}</p><button class="link" data-provisions="${r.id}">Calculate supplies for a batch →</button></div>
@@ -293,7 +293,7 @@ const StrategyUI=(()=>{
     <p>The build reader uses estimates. Movement speed of +45% or more suggests fast travel, below +20% suggests a steadier pace. Exported DPS of one million or more gives boss routes extra weight. A level below 80 or elemental resistance below 75% favours safer maps. These are editable planning assumptions, not in-game requirements.</p>
     <p>Manual pace, boss and survival choices override these estimates. The export reflects its configuration. Missing stats stay unknown. Class and skill names are shown for reference. Local stats never set your dashboard title. PoB is not recalculated here. Recommendations do not predict div/hour.</p>
     <p>Using “Track this strategy” opens a new named session after confirmation. The guide combines profits across tracked sessions and divides by their total measured hours. Unpriced items are excluded. Costs already paid from a tracked stash should not be entered again.</p>
-    <p>Guide data reviewed for Conquerors of Wraeclast, 1 Jan 2027. Pricing refreshes separately. Searches open on the official PoE 2 trade website and never place an order.</p>`)
+    <p>Conquerors of Wraeclast route notes · Revision ${GuideSync.status().revision} · ${esc(GuideSync.status().date)}. Pricing refreshes separately. Searches open on the official PoE 2 trade website and never place an order.</p>`)
   })
   $('strategies').addEventListener('input',e=>{if(e.target.id==='stQuery')SetupTable.filter()})
   $('strategies').addEventListener('change',e=>{

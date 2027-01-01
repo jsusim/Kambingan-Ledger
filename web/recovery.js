@@ -1,6 +1,6 @@
 'use strict'
 const Restore=(()=>{
-const LIMIT=1500000, COUNT=99999999;
+const LIMIT=16*1024*1024, COUNT=99999999;
 const textSize=s=>new TextEncoder().encode(s).length;
 const object=x=>x!==null && typeof x==='object' && !Array.isArray(x);
 const num=(x,min,max)=>Number.isFinite(x)&&x>=min&&x<=max;
@@ -54,6 +54,8 @@ function validateBackupDoc(doc,api){
   const next={s,history,pins,revision}
   validateBackupDoc(next,{slug})
   for(const run of [s,...history]){
+   if(typeof SessionPause!=='undefined'&&!SessionPause.valid(run,run!==s))throw Error('Invalid session break times.')
+   if(typeof ScanReview!=='undefined'&&!ScanReview.valid(run))throw Error('Invalid scan review details.')
    for(const id of [run.id,...run.frames.map(f=>f.id)])if(/[<>"'&]/.test(id))throw Error('Unsupported record ID.')
    for(const [k,v] of Object.entries(run.frozen||{})){
     if(k!==slug(k))throw Error('Unrecognized saved quote.')
@@ -64,56 +66,123 @@ function validateBackupDoc(doc,api){
  }
  function stats(d){
   const n=[d.s,...d.history].reduce((v,s)=>v+s.frames.length,0)
-  return `${d.history.length} archived runs · ${d.s.frames.length} current scans · ${n} total scans`
+  return `${d.history.length} archived runs · ${d.s.frames.length} current scans · ${n} total scans · ${Object.keys(d.pins).length} price overrides`
+ }
+ let restoring=false
+ async function requireIdle(){
+  if(await Companion.queued()||running||jobs.length||pending.length||AutoPost.busy())throw Error('Finish the pending captures and reports first.')
+ }
+ // Serialize with routine saves. A refused write must leave the original
+ // history on screen. Never queue a restored run for Discord delivery.
+ async function replace(expected,body,next){
+  let problem='Could not save the import. Check disk space and try again.'
+  busy=true
+  writing=Promise.resolve().then(async()=>{
+   const res=await desktopPost('/save?rev='+expected,body)
+   if(res.status===409){
+    conflict=true
+    problem='A newer save exists. Reopen Ledger and choose the backup again.'
+   }
+   if(!res.ok)return false
+   if((await res.json()).ok!==true)throw Error()
+   storeGen++
+   desktopStore.data=data=next
+   rev++;demo=null;filterTab='';lastScan='';skipped=0;page='history';cloud='Saved on this PC'
+   return true
+  }).catch(()=>{
+   // A connection failure can occur after SQLite committed the replacement.
+   conflict=true
+   problem='Save unconfirmed. Reopen Ledger to check which history was saved.'
+   return false
+  }).finally(()=>{busy=false;writing=null})
+  const ok=await writing
+  render()
+  if(!ok)throw Error(problem)
  }
  async function install(d){
-  if(await Companion.queued()||running||jobs.length||pending.length||AutoPost.busy())throw Error('Finish the pending captures and reports first.')
-  if(!await sync())throw Error('Resolve the save error first.')
-  const {s,history,pins,revision}=d
-  data={s,history,pins,revision};demo=null;filterTab='';lastScan='';skipped=0
-  page='history';save()
-  if(!await sync())throw Error('The imported history is open in memory. Check disk space before exiting.')
-  closeModal();toast('History restored on this PC')
+  if(restoring)throw Error('A restore is already in progress.')
+  restoring=true
+  try{
+   const next=check({...d,format:'kambingan-ledger-v1'})
+   await requireIdle()
+   if(conflict||saveError||!await sync())throw Error('Resolve the save error first.')
+   const expected=storeGen
+   const body=JSON.stringify({...desktopStore,data:next,savedAt:Date.now()})
+   if(textSize(body)>LIMIT)throw Error('These runs and desktop settings exceed the 16 MB local save limit.')
+   // The host takes its copy from the committed revision. Repeat the same
+   // revision check on the final write so a newer save can never be replaced.
+   const result=await desktopPost('/backup?rev='+expected,'{}').catch(()=>null)
+   if(result?.status===409)throw Error('A newer save exists. Reopen Ledger and choose the backup again.')
+   if(!result?.ok||!(await result.json().catch(()=>null))?.ok)throw Error('Could not back up the current ledger. Check free space and folder permissions. Your history is unchanged.')
+   await requireIdle()
+   if(storeGen!==expected||conflict||saveError||autoDirty||dirty||writing)throw Error('The ledger changed during backup. Check the latest save and retry.')
+   await replace(expected,body,next)
+   closeModal();toast('History restored on this PC')
+  }finally{restoring=false}
  }
  function open(){
   if(conflict||saveError)return toast('Resolve the local save first.')
-  show('Restore farming history',`<p>Choose your private Kambingan history JSON. The import includes the current run, archived sessions, prices at finish and manual overrides. No Discord reports are sent.</p>
-   <label>History backup<input type="file" id="restoreFile" accept=".json,application/json"></label>
-   <div class="sep"><label>Or choose a recent local save<select id="previousSave"><option value="">Select a version</option></select></label>
-   <p class="small">Windows keeps the last 12 saves in this database. For a separate backup, use Back up history and store the file somewhere safe.</p></div>
-   <div class="notice" role="status" id="restorePreview"></div>
+  show('Restore farming history',`<p>Preview a backup, then confirm to replace your runs and price overrides. Desktop settings stay in place. Restoring sends no Discord reports.</p>
+   <label>Automatic backup<select id="automaticSave" disabled><option value="">Checking local backups…</option></select></label>
+   <p class="small">Ledger keeps up to 4 pre-upgrade and 8 pre-restore copies in Backups.sqlite3, separate from the 12 recent saves. Use Back up history to keep a private copy on another drive.</p>
+   <label>Recent local save<select id="previousSave"><option value="">Select a save</option></select></label>
+   <label>Or choose a history JSON file<input type="file" id="restoreFile" accept=".json,application/json"></label>
+   <p class="small">On this PC · ${stats(data)}</p>
+   <div class="notice" role="status" id="restorePreview">Choose a backup to preview its contents.</div>
    <div class="btnrow"><button id="exportFirst">Back up current history</button><button id="installHistory" class="primary" disabled>Restore history</button></div>`)
-  let file=$('restoreFile'),prev=$('previousSave'),button=$('installHistory'),preview=$('restorePreview'),choice=null,seq=0
-  preview.textContent='On this PC · '+stats(data)
-  for(let step=1;step<Math.min(12,storeGen);step++)prev.add(new Option('Save '+(storeGen-step)+' · '+step+' save'+(step===1?'':'s')+' ago',String(step)))
+  const file=$('restoreFile'),prev=$('previousSave'),auto=$('automaticSave'),button=$('installHistory'),preview=$('restorePreview'),openedAt=storeGen
+  let choice=null,seq=0
+  for(let step=1;step<Math.min(12,openedAt);step++)prev.add(new Option('Save '+(openedAt-step)+' · '+step+' save'+(step===1?'':'s')+' ago',String(step)))
   prev.disabled=prev.options.length<2
   $('exportFirst').onclick=backupHistory
-  async function choose(f,step){
+  readStore('/backups').then(rows=>{
+   for(const [id,reason,t,revision] of rows){
+    if(!int(id,999999999)||!id||![1,2].includes(reason)||!int(t,4294967295)||!int(revision,999999999))continue
+    auto.add(new Option((reason===1?'Before upgrade':'Before restore')+' · '+new Date(t*1000).toLocaleString()+' · Save '+revision,String(id)))
+   }
+   auto.options[0].text=auto.options.length>1?'Select a backup':'No automatic backups yet'
+   auto.disabled=auto.options.length<2||restoring
+  }).catch(()=>{auto.options[0].text='Backups unavailable. Check disk space and restart.'})
+  async function choose(f,step,id){
    const token=++seq;button.disabled=true;choice=null;preview.textContent='Checking backup…'
    try{
-    if(f?.size>12582912)throw Error('Backup exceeds 12 MB.')
+    if(f?.size>LIMIT)throw Error('Backup exceeds 16 MB.')
     let raw,date=''
     if(f)raw=JSON.parse((await f.text()).replace(/^\uFEFF/,''))
-    else if(step){
-     const old=await readStore('/older?step='+Number(step))
-     if(!old?.doc?.data)throw Error('No ledger in this save.')
-     raw={...old.doc.data,format:'kambingan-ledger-v1'}
-     date=' · '+stamp(old.doc.savedAt)
+    else if(step||id){
+     let doc
+     if(id)doc=await readStore('/backup?id='+Number(id))
+     else{
+      const old=await readStore('/older?step='+Number(step))
+      if(old?.gen!==openedAt-Number(step))throw Error('Recent saves changed. Reopen Restore history.')
+      doc=old.doc
+     }
+     if(!doc?.data)throw Error('No ledger in this save.')
+     raw={...doc.data,format:'kambingan-ledger-v1'}
+     if(doc.savedAt)date=' · '+stamp(doc.savedAt)
     }else throw Error('Select a history backup.')
     if(seq!==token)return
     choice=check(raw)
-    preview.textContent='Import · '+stats(choice)+date+'. This replaces the local runs and price overrides. It keeps desktop settings.'
+    preview.textContent='Backup · '+stats(choice)+date+'. Ledger saves a copy of your current history before restoring.'
     button.disabled=false
    }catch(e){if(seq===token)preview.textContent=e.message||'This file could not be read.'}
   }
-  file.onchange=()=>{prev.value='';choose(file.files[0])}
-  prev.onchange=()=>{file.value='';choose(null,prev.value)}
+  file.onchange=()=>{auto.value=prev.value='';return choose(file.files[0])}
+  prev.onchange=()=>{auto.value=file.value='';return choose(null,prev.value)}
+  auto.onchange=()=>{prev.value=file.value='';return choose(null,null,auto.value)}
   button.onclick=async()=>{
-   if(!choice)return
-   if((data.s.frames.length||data.s.maps||data.s.costs||data.s.adjust||data.history.length||Object.keys(data.pins).length)&&
-     !confirm('Replace the current ledger on this PC? Make a backup first if you want to keep it.'))return
-   button.disabled=true
-   try{await install(choice)}catch(e){preview.textContent=e.message;button.disabled=false}
+   if(!choice||restoring||button.disabled)return
+   if(!confirm('Replace the current ledger on this PC with '+stats(choice)+'?'))return
+   const modal=$('modal'),close=$('close'),prevent=e=>e.preventDefault()
+   modal.addEventListener('cancel',prevent)
+   close.disabled=file.disabled=prev.disabled=auto.disabled=button.disabled=true
+   preview.textContent='Backing up the current history and restoring your selection…'
+   try{await install(choice)}catch(e){preview.textContent=e.message;button.disabled=!!conflict}
+   finally{
+    modal.removeEventListener('cancel',prevent)
+    close.disabled=file.disabled=false
+    auto.disabled=auto.options.length<2;prev.disabled=prev.options.length<2
+   }
   }
  }
  return {open,check,install}

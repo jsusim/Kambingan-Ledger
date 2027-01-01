@@ -1,0 +1,6 @@
+.break-panel{padding:13px 18px;font-variant-numeric:tabular-nums}
+.break-panel.on-break{border-color:#866638;background:#25221e}
+.break-panel.on-break>div>b{color:var(--amber)}
+.break-panel .break-summary{margin-top:5px}
+.break-panel .break-summary b{color:var(--accent)}
+@media(max-width:650px){.break-panel .hl{width:100%;justify-content:space-between}}

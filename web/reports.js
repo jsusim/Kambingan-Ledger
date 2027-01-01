@@ -18,10 +18,15 @@ const Reports=(()=>{
  function pace(s,r){
   if(!r.paired)return ''
   const b=profitBreakdown(s,r)
+  const active=r.pausedMs||r.pauseWarning?`<div class="sep small">
+   <b>${elapsed(r.ms)} elapsed · ${elapsed(r.pausedMs)} paused · ${elapsed(r.activeMs)} active</b>
+   <div>${r.activeRate!=null?`${fmt(r.activeRate)} net div/active hour · ${fmt(b.activeRegularRate)} without jackpot gains`:
+    `${esc(r.pauseWarning)} Active rate unavailable.`}</div>
+   </div>`:''
   return `<div class="sep pace"><div><small>Without jackpot gains</small><b>${fmt(b.regularRate)} div/h</b><small>${sign(b.regular)} div net</small></div>
    <div><small>Raw Divines</small><b>${fmt(b.rawRate)} div/h</b><small>${sign(r.raw)} orbs</small></div>
    ${s.maps?`<div><small>Net per map</small><b>${fmt(r.profit/s.maps)} div</b><small>${s.maps} maps</small></div>`:''}</div>
-   <div class="small padtop">${b.jackpotGains?'The first rate excludes '+fmt(b.jackpotGains)+' div in gains from items worth at least '+b.jackpotDiv+' div each. Costs and losses still count.':'No net gains from items worth at least '+b.jackpotDiv+' div each. Both net rates match.'}</div>`
+   <div class="small padtop">${b.jackpotGains?'The first rate excludes '+fmt(b.jackpotGains)+' div in gains from items worth at least '+b.jackpotDiv+' div each. Costs and losses still count.':'No net gains from items worth at least '+b.jackpotDiv+' div each. Both net rates match.'}</div>${active}`
  }
  function run(key){
   const s=key==='active'?active():[data.s,...data.history][Number(key)]
@@ -34,6 +39,7 @@ const Reports=(()=>{
   if(share)return DiscordReport.open(s,r,s===demo)
   show('Session report',`<div class="row"><b>${esc(s.title)}</b><small>${s.priceFallback?'Saved or fallback prices':s.frozen&&s.priceCheckedAt?'Currency checked '+stamp(s.priceCheckedAt):s.frozen?'Saved prices':'Current prices'} · ${r.untimed?'Time unknown':elapsed(r.ms)}</small></div>
    ${bylineHtml(s)}
+   ${ScanReview.history(s)}
    <div class="row padtop"><h2>${fmt(r.rate)} div/h</h2><span>${s.frames.length} shots · ${r.counts.size} tabs</span></div>
    ${pace(s,r)}<div class="sep">${profitPanel(s,r,true)}</div><div class="btnrow"><button id="shareReport">Share to Discord</button></div>`)
   $('shareReport').onclick=()=>DiscordReport.open(s,r,s===demo)

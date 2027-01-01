@@ -6,6 +6,7 @@ const GuideForecast=(()=>{
  const routes=[...ROUTES,...SPECIAL_ROUTES]
  const sources={
   tracking:'https://www.reddit.com/r/PathOfExile2/comments/1yvyb65/i_tracked_nearly_every_map_i_ran_this_league/',
+  krExiles:GUIDE_LINKS.redviles[1],
   redviles:'https://farmofexile.com/poe2/article/abyss-city-farm-with-ulaman',
   cityAbyss:'https://exilesbase.com/blog/poe2-abyss-farm-1-0',
   nukeBreach:'https://www.reddit.com/r/pathofexile2builds/comments/1yvqmha/what_are_you_guys_farming_in_the_100/',
@@ -44,10 +45,10 @@ const GuideForecast=(()=>{
   mainland:{gross:null,proxy:true,label:'Travel · log your run',note:'No loot baseline. Complete a timed run with a map count, or supply your own drops and pace.'},
   hideouts:{maps:5,loot:{'Divine Orb':1},minutes:4,label:'One chest · scenario',proxy:true,source:'hideout',
    note:'Endgame scenario with one 1 Div chest over five T15 maps at four minutes each. No reliable average for player-selected rewards or travel drops. Replace with your own complete chain including failures and marketable loot.'},
-  'city-mixed':{maps:30,minutes:8.1,label:'30-map City estimate',source:'redviles',pace:'tracking',refs:['cityAbyss'],
-   note:'Redviles estimated two Divines per City, one Heart every two maps and roughly three valuable Omens per 30 maps. Reports disagree on the split, so the model divides those three using the 5 to 22 ratio from 76 Ulaman maps. Other currency and splinters are proxies. The original setup emphasised Rogue Exiles.',
+  'city-mixed':{maps:30,minutes:8.1,proxy:true,label:'Rogue Exiles · untimed estimate',source:'redviles',pace:'tracking',refs:['krExiles','comparison','cityAbyss'],
+   note:'Redviles’ 30-map fog test lacks timed, itemised results. This scenario uses the general City estimate of two Divines per map and one Heart every two maps. No extra raw Divines are assumed for fog. The Korean notes estimate one valuable Omen per 11–13 maps. The split is uncertain. Other currency, splinters and pace come from separate runs. Check prices for the Exiled prefix before buying.',
    loot:{'Divine Orb':60,'Heart of the Well':15},
-   supplements:[{maps:30,label:'Three Omens split by Ulaman rates',source:'comparison',loot:{'Omen of Light':3*5/27,'Omen of Abyssal Echoes':3*22/27}},abyssCurrency,splinters]},
+   supplements:[{maps:12,label:'One estimated Omen per 12 maps, split by Ulaman rates',source:'krExiles',loot:{'Omen of Light':5/27,'Omen of Abyssal Echoes':22/27}},abyssCurrency,splinters]},
   'nuke-breach':{maps:1,minutes:8.8,label:'Nuke Breach · ~20 maps',source:'nukeBreach',pace:'tracking',
    note:'The Nuke report gives 2–3 raw Divines per map. The midpoint is combined with non-Divine drops from 50 fogged Breach maps outside the zone. Those used Wraeclast Besieged. Pace comes from four 200% Breach maps.',
    loot:{'Divine Orb':2.5},
@@ -82,7 +83,7 @@ const GuideForecast=(()=>{
    return q.div>0&&(q.uses==null||q.uses===1)?{...q,uses:1}:missing
   }
   const family=slug(name)
-  const random=['pitMod','irradiatedMod','digMod','breachMod','corruptedPits'].includes(key)
+  const random=['pitMod','corruptedPits'].includes(key)
   const keys=key==='depthsOnly'?[key,'depths',family]:[key,random?family+'-random':family==='abyss-tablet'?'abyssRares':null,family].filter(Boolean)
   for(const k of keys){
    const q=market.fullTablets?.[k]
@@ -97,7 +98,7 @@ const GuideForecast=(()=>{
   if(['hideouts','mainland','castle'].includes(r.id))return {}
   if(r.id==='lineage')return {'Orb of Alchemy':1}
   const lines={'Orb of Alchemy':1,'Exalted Orb':2}
-  if(['city-expedition','city-abyss','nuke-breach','nuke-expedition','nuke-abyss'].includes(r.id))lines['Vaal Orb']=1
+  if(['city-expedition','city-abyss','city-mixed','nuke-breach','nuke-expedition','nuke-abyss'].includes(r.id))lines['Vaal Orb']=1
   return lines
  }
  function pricesFor(name,market,pins){
@@ -173,7 +174,13 @@ const GuideForecast=(()=>{
  function matchedSample(id,base){
   const key=({'city-expedition':'city',breach:'hive',abyss:'abyss'})[id]
   if(!key||typeof Community==='undefined'||typeof CommunitySamples==='undefined')return base
-  const counts=CommunitySamples.validate(key,Community.sample(key))
+  const live=CommunitySamples.validate(key,Community.sample(key))
+  const reviewed=typeof GuideSync==='undefined'?null:GuideSync.sample(key,base)
+  // Prefer the larger matched run. For equal map counts, keep the direct
+  // observation when the source was checked after the guide review.
+  const useReview=reviewed&&(!live||reviewed.maps>live.maps||reviewed.maps===live.maps&&
+   !(Community.status?.().cache?.sets?.[key]?.at>=Date.parse(GuideSync.status().date+'T00:00:00+08:00')))
+  const counts=useReview?reviewed:live
   if(!counts)return base
   const details={
    city:['Farm of Exile · City Expedition','The item counts come from efrything’s 200% City test. The guide uses a separate pace estimate and includes Grand Mirror setup in the ranking.'],
@@ -181,7 +188,7 @@ const GuideForecast=(()=>{
    abyss:['Path of Trader · Ulaman','KOSX_01 ran six-modifier T15s. The Chaos count includes Heart sales. Only the tracked rows are valued. Omen drops can vary sharply.']
   }[key]
   return {...base,...counts,label:counts.maps+' maps · '+details[0],
-   note:details[1]+' Using the last matched community table. Ledger applies its own prices, pace and costs. See Community for the last check.'}
+   note:details[1]+(useReview?' Using reviewed counts from guide revision '+GuideSync.status().revision+'.':' Using the last matched community table. See Community for the last check.')+' Ledger applies its own prices, pace and costs.'}
  }
  function incoming(r,market,pins,history,config){
   const matching=history.filter(s=>s.maps>0&&strategyLabel(s).trim().toLowerCase()===r.name.toLowerCase())
@@ -606,6 +613,7 @@ const GuideForecast=(()=>{
   if(a.usingSample&&a.itemized?.maps===1&&Object.keys(examples[a.r.id]?.loot||{}).length===1)return 'Raw Divine midpoint'
   if(a.itemized?.unpriced.length||a.use&&b.plan.push&&b.push.itemized?.unpriced.length)return 'Some drops unpriced'
   if(!Number.isFinite(a.hourly))return a.needsSplit?'Jackpot split needed':'No rate available'
+  if(a.scenario&&a.r.id==='city-mixed')return 'Untimed City loot estimate'
   if(a.scenario)return a.itemized?'Example reward':'No item counts'
   if(a.usingSample&&a.itemized?.drops.every(x=>x.category==='raw'))return 'Raw Divines only'
   return ''
@@ -654,7 +662,7 @@ const GuideForecast=(()=>{
     const state=a.use?(a.missing.length?'Check setup':div(a.setupCost)+' · '+div(a.setupTime,2)):a.fog?'In inputs':'—'
     const reason=issue.get(a)
     const rank=i<leaders.length?i+1:'—'
-    const stone=STONE_PRESETS[STONE_BY_GUIDE[r.id]].summary
+    const stone=((typeof Community!=='undefined'&&Community.preset?.(r.id))||STONE_PRESETS[STONE_BY_GUIDE[r.id]]).summary
     const caveats=[a.lines.some(x=>x.enabled&&!x.manual&&x.quote.matched===slug(x.name))?'Tablet type price':'',a.pace?'Pace from another run':'',a.itemized?.drops.some(x=>x.type==='proxy')?'Supplemented loot':''].filter(Boolean)
     const craftEstimate=!a.lines[0].manual&&a.recipeRows.length>0
     const delta=a.withHourly==null||a.withoutHourly==null?null:a.withHourly-a.withoutHourly
