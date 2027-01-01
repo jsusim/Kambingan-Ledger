@@ -1,0 +1,156 @@
+KAMBINGAN LEDGER DESKTOP
+Windows x64 | 1.2 beta | Conquerors of Wraeclast
+
+UPGRADING FROM DESKTOP 1.0 OR 1.1
+1. Wait for all captures to process and check for the saved indicator.
+   In History, use Back up history to keep a separate copy of your runs.
+2. Close the dashboard and choose Exit from the old crystal tray menu.
+3. Extract this ZIP to a new folder and run KambinganLedger.exe as the
+   same Windows user. The app opens your existing local database. Keep
+   your current data in place. No restore or folder pairing is needed.
+4. Open Strategies > Community. An existing schedule carries over.
+   Choose Every 12 hours (default), Every 24 hours or Manual only.
+
+COMMUNITY GUIDE UPDATES
+* Leave the crystal running in the Windows notification area. The updater
+  can download public pages even when the dashboard is closed. Reopen
+  the dashboard to apply results and see changes. If the app fully exits,
+  missed checks run at the next launch. Windows startup is unchanged.
+* Check now asks for a fresh pass. Wait at least five minutes between
+  attempts. While automatic checks are enabled, a completely failed check
+  retries after an hour. A partial check keeps the last good data per page.
+* Source status shows the most recent match for each page. Change history
+  records guide additions, recognized edits and revised item counts.
+* The app checks English, Korean, Chinese and Russian pages on Farm of
+  Exile, POE2WAY, POE2 World, DevilCat, Exiles Base and Path of Trader.
+  It also checks the vaal.tools patch index. The optional AI review adds
+  selected articles. No history, build, screenshot or webhook is sent
+  for community checks. An internet connection is needed to get updates.
+* Rules identify known terms, setups and quantities. Recognized Abyss,
+  Nuke and City Expedition rolls update their T15 searches. Ulaman Depths,
+  Breach Hive and City Expedition loot tables update default forecasts
+  when the required checks pass. Your own counts and overrides take
+  priority. The full-use tablet and Grand Mirror rules still apply.
+* Community returns shows the publisher's own estimates. Rankings uses
+  Ledger's prices, costs and pace. New or unmatched guides stay separate.
+  New patch series pause automatic changes to existing strategy inputs.
+* Ledger uses no ChatGPT account, API key or paid research service.
+  Changes to source layouts can require a new build. No executable updates
+  are downloaded by the strategy checker.
+
+OPTIONAL LOCAL AI REVIEWS
+1. Install Ollama for Windows from https://ollama.com/download/windows
+   on the same PC. Use Windows 10 22H2 or later. Leave Ollama running.
+   Ledger does not install or bundle Ollama or the model.
+2. Open PowerShell and run this command once. The model is about 2.5 GB.
+
+      ollama pull qwen3:4b
+
+   If your PC is busy running the game, try qwen3:1.7b instead. You can
+   also use qwen3:8b. Choose that exact model in the next step. A larger
+   model generally requires more memory. Only download the one you need.
+3. In Ledger open Strategies > Local AI. Select Detect model. Check that
+   your model shows Installed. Select Enable reviews. This saves your
+   choice on this PC. The first run can take several minutes.
+4. Choose Every 12 hours, Every 24 hours or Manual only. The setting also
+   controls Community. Keep one dashboard open or minimized during reviews.
+   If the browser suspends a minimized page, reopen it to resume. The tray
+   alone downloads the main pages. Model work runs with the dashboard.
+5. Expand any row to inspect the original passage, source link, proposed
+   setup, risks and a waystone search. A change to test also appears in
+   the strategy guide. Compare equivalent runs at the same jackpot cutoff.
+   If an extra minute costs you 0.5 Div at 30 Div/h, a slower setup must
+   earn an extra 0.5 Div per map plus its added cost to match your rate.
+6. Review again reuses the current passages. For fresh guides, choose
+   Community > Check now. Pause stops additional inference calls. A current
+   request may finish. Pause leaves community checks and prices separate.
+
+HOW REVIEWS WORK
+* The app checks all 15 strategies, including Grand Mirror preparation.
+  It filters the public guide text, then asks the local model to compare
+  each supported route with its current setup. The model may suggest a test,
+  recommend keeping the setup or report too little evidence. It never
+  replaces your price inputs or measured results. No orders are placed.
+* The research pass can read up to 23 guide pages, including fixed sections
+  on Exile Workbench, GoffMeta, PoE2Fun and PoExile, and up to 12 articles
+  discovered through supported public indexes. Some pages can change,
+  block access or lack useful details. No match means no cited suggestion.
+  The app cannot browse private groups, watch videos or search the entire web.
+* Source access needs internet. The local model receives only excerpts,
+  public guide details and reference estimates. Ledger connects only to
+  127.0.0.1 port 11434 for inference. Local model tags only. It sends no
+  screenshots, Discord credentials, build data or session history to Ollama.
+  If you want to turn off all cloud features in Ollama itself, see
+  https://docs.ollama.com/faq under disabling cloud features.
+* A citation identifies text the model used. It cannot guarantee the
+  interpretation is correct. Verify unusually strong claims before buying.
+  Profiles and full-use tablet prices still come from Ledger. The setup
+  and travel time for Grand Mirror are included in applicable projections.
+* If Ollama is offline, open it and select Detect model. If the model is
+  missing, confirm the command has finished, then select the matching tag.
+  Try the smaller model after a timeout. Guide and price checks keep running
+  when AI is unavailable. Your preferred model and the latest review cache
+  are stored locally, separately from history exports.
+
+FIRST INSTALL
+1. Extract the ZIP to a folder. Finish processing any pending captures in
+   the old companion, then exit it to free F8.
+2. Run KambinganLedger.exe as your regular Windows user. The crystal icon
+   opens a local dashboard in Edge or Chrome. A default browser tab is
+   the fallback. No ChatGPT account, subscription or folder pairing is needed.
+3. To bring over your old runs, open History > Restore history. Select your
+   private Kambingan history JSON. Check the scan totals and choose Restore
+   history. This replaces local runs and price overrides and keeps desktop
+   settings. Importing does not send old reports to Discord.
+4. Each PC has its own ledger. The website stays separate. If you made more
+   scans on the website, use History > Back up history there first. Import
+   that newest file before recording desktop runs. Restores do not merge.
+5. To start fresh, skip the import. Use How to use for the in-app guide.
+
+TRACK YOUR RUN
+* Keep one dashboard open or minimized. Close dialogs for scans to process.
+* In PoE 2 use windowed or borderless mode on one screen. Bring the game
+  to the front, open the stash and move the cursor off the items.
+* Press F8 once for each tab. Check Timeline, especially review warnings.
+  The first snapshot per tab establishes the balance. Scan the same tabs
+  again after farming. Identical scans within 15 seconds are skipped.
+* Div/hour uses elapsed time between snapshots, including idle time.
+  If you restored a run from days ago, finish it before a new farm.
+  Add costs you paid outside the tracked tabs. Avoid counting expenses twice.
+* Finish session checks prices and saves a run in History. Check any price
+  warnings before accepting saved prices. Valuations are estimates.
+* F8 reserves this shortcut globally while enabled. Right-click the crystal
+  in the Windows notification area to pause, re-enable or exit. Closing the
+  dashboard leaves the tray process running. Reopen it from the crystal.
+* If F8 is unavailable, exit the old companion and re-enable F8. If a scan
+  fails, use Import screenshots or paste a clear stash image using Ctrl+V.
+  Wait for pending captures and the saved indicator before exiting.
+
+PRIVACY AND BACKUPS
+* Capture is manual. F8 takes the visible game client area, including
+  anything over it. Hide private overlays. Up to eight images (128 MiB)
+  are queued in memory. Captures are processed locally. The ledger saves
+  counts, session details and settings. It does not keep full screenshots.
+* Data is kept under %LOCALAPPDATA%\Kambingan Ledger\Ledger.sqlite3.
+  The last 12 save versions share this database. Keep a separate copy
+  using History > Back up history. JSON exports are private and readable.
+* Share the original application ZIP only. Do not share your JSON or database.
+* Prices use public HTTPS requests to poe.ninja, poe2economy.com,
+  poe2fun.com and www.poe2way.com. Cached or bundled reference prices are
+  available offline. The community checks run independently of the website.
+* Discord is optional. Open Discord, enter your own webhook once, choose
+  the details to share and use Test webhook to send a sample. Enable
+  "Send each finished session" if wanted, then save. Windows protects the
+  saved URL for this user. Anyone in that channel can read sent reports.
+
+BETA NOTES
+Designed for Windows 10/11 x64 with a current Edge or Chrome installation.
+The executable is unsigned. Windows may show an unknown publisher warning.
+Do not disable security protections. The package includes SHA256.txt for
+checking file integrity. The source is available separately. This build
+was cross-compiled and tested with simulated Windows interfaces. Live game
+capture, guide downloads, market prices, Discord delivery and real Ollama
+inference still need a Windows PC test. The setup guide uses these sources.
+https://docs.ollama.com/windows
+https://docs.ollama.com/cli
+https://ollama.com/library/qwen3:4b

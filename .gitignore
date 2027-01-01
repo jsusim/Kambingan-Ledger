@@ -1,0 +1,8 @@
+native/build/
+native/bundle.h
+*.sqlite3*
+*.exe
+*.zip
+*.json
+*.png
+*.webp

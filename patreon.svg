@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="36" viewBox="0 0 192 36" role="img" aria-labelledby="label">
+  <title id="label">Support on Patreon</title>
+  <rect fill="#ff6858" width="192" height="36" rx="7"/>
+  <path fill="#1b1321" d="M22 26 13.7 18C8 12.6 16.8 6.8 22 13c5.2-6.2 14-.4 8.3 5Z"/>
+  <text x="43" y="23" font-family="Verdana,Arial,sans-serif" font-size="14" font-weight="bold" fill="#1b1321">Support on Patreon</text>
+</svg>
