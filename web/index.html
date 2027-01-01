@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-ledger="desktop"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><meta name="referrer" content="no-referrer">
+<title>Stash Overview · Kambingan Ledger</title>
+<link rel="stylesheet" href="/tracker/style.css?v=8">
+<link rel="stylesheet" href="/tracker/strategies.css?v=6">
+<link rel="stylesheet" href="/tracker/liquidation.css?v=1">
+<link rel="stylesheet" href="/tracker/updates.css?v=10">
+<link rel="stylesheet" href="/tracker/analytics.css?v=1">
+<link rel="stylesheet" href="/tracker/forecast.css?v=4">
+<link rel="stylesheet" href="/tracker/changelog.css?v=1">
+<link rel="stylesheet" href="/tracker/consistency.css?v=1">
+<link rel="stylesheet" href="/tracker/market-alerts.css?v=1">
+<link rel="stylesheet" href="/tracker/setups.css?v=1">
+<link rel="stylesheet" href="/tracker/grid.css?v=1">
+<link rel="stylesheet" href="/tracker/community.css">
+<link rel="stylesheet" href="/tracker/desktop.css">
+<link rel="stylesheet" href="/tracker/ai.css"></head><body><div id="boot" role="status">Opening your local ledger…</div>
+<header><div class="shell head">
+<div class="brand"><svg width="34" height="39" viewBox="0 0 36 42" fill="none" stroke="#a3fbde" stroke-width="1.6" aria-hidden="true"><path d="M18 2 33 12 18 22 3 12Z" fill="#79e2bd" fill-opacity=".3"/><path d="M3 20 18 30 33 20M3 28 18 38 33 28M18 2 12 12 18 22 24 12Z"/></svg>Kambingan Ledger <small class="edition">DESKTOP</small></div>
+<nav id="nav"><button data-go="session" class="selected">Session</button><button data-go="timeline">Timeline</button><button data-go="tabs">Stash tabs</button><button data-go="liquidation">Liquidation</button><button data-go="history">History</button><button data-go="analytics">Analytics</button><button data-go="strategies">Strategies</button><button data-go="changelog">Changelog</button></nav>
+<div class="tools"><button class="bare" data-action="backup" title="Download a private copy of your farming history">Back up</button><button id="prices" class="bare"></button><button id="help" title="Quick tutorial, pricing and privacy">How to use</button></div>
+</div></header>
+<main class="shell">
+<div id="guest" hidden></div>
+<div id="watchBanner" role="status" hidden></div>
+<div id="alert" role="alert" hidden></div>
+<div id="demoBar" class="notice" hidden>Example balances only. Your own session is unchanged. <button data-action="guide">How it works</button> <button data-action="demo">Exit example</button></div>
+<div class="row title"><div><div class="eyebrow">Path of Exile 2 &nbsp; / &nbsp; Conquerors of Wraeclast</div><h1 id="heading">Stash Overview</h1></div>
+<div class="row actions" id="actions"><button id="folder">Checking F8</button><button data-action="batch">Batch snapshot</button><button class="primary" data-action="import">Import screenshots</button></div></div>
+<div id="status" class="subline" aria-live="polite"></div>
+<div id="review"></div>
+<section id="session"></section>
+<section id="timeline" hidden></section>
+<section id="tabs" hidden></section>
+<section id="liquidation" hidden></section>
+<section id="history" hidden></section>
+<section id="analytics" hidden></section>
+<section id="strategies" hidden></section>
+<section id="changelog" hidden></section>
+<footer><p><a href="#changelog">Changelog</a> · <a href="https://poe.ninja/poe2/economy/conquerorsofwraeclast/currency" target="_blank" rel="noreferrer">poe.ninja currency</a> · <a href="https://poe2economy.com/" target="_blank" rel="noreferrer">Price data from POE 2 Economy</a> · Estimates in Divine Orbs. Desktop 1.2 beta · Saved on this PC.</p><p>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p></footer>
+</main>
+<input type="file" id="files" accept="image/png,image/jpeg,image/webp" multiple hidden>
+<input type="file" id="ratefile" accept=".json,application/json" hidden>
+<datalist id="names"></datalist><datalist id="farmChoices"></datalist>
+<dialog id="modal"><div class="row modal-title"><h2 id="modalTitle"></h2><button id="close" class="ico" aria-label="Close dialog">×</button></div><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="/tracker/prices.js?v=2"></script><script src="/tracker/currency.js?v=11"></script><script src="/tracker/fixed-tabs.js?v=11"></script><script src="/tracker/model.js"></script><script src="/tracker/scan.js"></script>
+<script src="/tracker/grid-locator.js?v=1"></script><script src="/tracker/grid-count.js?v=1"></script><script src="/tracker/grid-icons.js?v=1"></script><script src="/tracker/grid-import.js?v=1"></script>
+<script src="/tracker/ledger.js?v=19"></script><script src="/tracker/trade-links.js?v=11"></script><script src="/tracker/waystone-links.js?v=4"></script><script src="/tracker/routes.js?v=9"></script><script src="/tracker/special-farms.js?v=9"></script><script src="/tracker/build-fit.js?v=7"></script><script src="/tracker/route-notes.js?v=5"></script><script src="/tracker/encounters.js?v=2"></script><script src="/tracker/waystone-notes.js?v=2"></script><script src="/tracker/setup-table.js?v=4"></script><script src="/tracker/strategies.js?v=17"></script><script src="/tracker/batches.js?v=5"></script>
+<script src="/tracker/discord-core.js?v=6"></script><script src="/tracker/autopost.js?v=6"></script><script src="/tracker/discord.js?v=5"></script>
+<script src="/tracker/liquidation.js?v=1"></script>
+<script src="/tracker/reports.js?v=5"></script>
+<script src="/tracker/guide.js?v=14"></script><script src="/tracker/companion.js?v=5"></script><script src="/tracker/analytics.js?v=3"></script><script src="/tracker/community-intl.js"></script><script src="/tracker/community-samples.js"></script><script src="/tracker/community-data.js"></script><script src="/tracker/community.js"></script><script src="/tracker/community-ui.js"></script>
+<script src="/tracker/forecast.js?v=10"></script><script src="/tracker/dry-engine.js?v=1"></script><script src="/tracker/consistency.js?v=2"></script><script src="/tracker/alert-engine.js?v=1"></script><script src="/tracker/market-alerts.js?v=2"></script><script src="/tracker/changelog.js?v=15"></script><script src="/tracker/market-local.js"></script><script src="/tracker/recovery.js"></script><script src="/tracker/ai-research.js"></script><script src="/tracker/ai.js"></script><script src="/tracker/ai-ui.js"></script>
+<script src="/tracker/app.js?v=31"></script></body></html>

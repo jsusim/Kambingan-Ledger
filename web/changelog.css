@@ -1,0 +1,35 @@
+/* Eight destinations fit two rows on phones, including the release history. */
+@media(max-width:1440px){
+ .head{gap:10px;padding-block:13px}.head nav{order:3;width:100%}
+}
+@media(max-width:760px){
+ .head #nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;overflow:visible}
+ .head #nav button{min-height:40px;white-space:normal;padding:7px 1px;font-size:clamp(.78rem,3.6vw,.91rem);line-height:1.18}
+}
+@media(max-width:365px){
+ .head #nav{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 9px}
+}
+#changelog{max-width:1000px;padding-bottom:24px}
+.clTools{display:flex;gap:16px;align-items:flex-end;margin:22px 0 28px;flex-wrap:wrap}
+.clTools label{margin:0;color:#c7d5e7;font-size:.9rem}
+.clTools input,.clTools select{font-size:1rem;width:100%;min-height:46px}
+.clTools .clSearch{flex:1 1 265px;max-width:480px}
+.clTools label+label{min-width:155px}
+#clCount{align-self:end;padding:0 4px 13px;margin-left:auto}
+#clTimeline h2{color:#d5e0ef;letter-spacing:-.02em;font-size:1.15rem;margin:28px 0 12px}
+.clRelease{display:grid;grid-template-columns:90px 1fr;position:relative;gap:20px;padding:21px 20px;border-bottom:1px solid var(--line);align-items:start}
+.clRelease h3{font-size:1.08rem;letter-spacing:-.015em;font-weight:620;line-height:1.4}
+.clRelease p{color:#b7c6d9;line-height:1.55;margin:5px 0 0;max-width:80ch}
+.clVersion{font-size:.94rem;font-weight:600;text-align:center;background:#192736;border:1px solid #33465a;color:#b8d5ff;border-radius:8px;padding:5px 10px;font-variant-numeric:tabular-nums}
+.clCurrent{border:1px solid #31574f;border-radius:14px;background:linear-gradient(115deg,#14312e,#111d2b);padding-block:24px}
+.clCurrent .clVersion{color:var(--accent);background:#183d36;border-color:#34675e}
+.clCurrent h3 span{display:inline-block;color:var(--accent);font-size:.84rem;vertical-align:middle;margin-left:12px}
+.clCurrent a{display:inline-block;font-weight:590;margin-top:11px;color:var(--accent);text-underline-offset:4px}
+@media(max-width:650px){
+ .clTools{gap:10px;margin-bottom:20px}
+ .clTools .clSearch{flex-basis:100%;max-width:100%}
+ .clRelease{grid-template-columns:1fr;gap:10px;padding:17px 4px}
+ .clCurrent{padding:16px}
+ .clVersion{width:fit-content;font-size:.875rem;padding:3px 11px}
+ .clTools label+label{margin:0}
+}

@@ -1,0 +1,192 @@
+'use strict'
+// Quantized colour signatures from occupied single-cell reference slots.
+// Unknown art and close ties stay unclassified for review.
+const GridIcons=(()=>{
+const bank=[
+ ["Orb of Transmutation","347114afk11458b47b49iaiscjp7ag78b57a4ah4ah8el7bh33668b59e359258357114568569345335014"],
+ ["Greater Orb of Transmutation","459114cio11556958b39hbisbip9di67a5795ah49h7ek8dj22578b48d36b68bcdd11444668b345567667"],
+ ["Perfect Orb of Transmutation","458214bgl21456958c39hbjsbjq8bg77a57a5ah3ah8el7bh33568c58e359hhhaab21455767934499a556"],
+ ["Orb of Augmentation","48e11469d225bhmemu9cjchn79e114beicfl9fm9dh46a449236aek9dj68c45811500411434722656a114"],
+ ["Greater Orb of Augmentation","59g11569e2369ekemu8dkdio7af2258bfcgmbfmaej47a45a2259diaek69c9bdccc11411433623678a668"],
+ ["Perfect Orb of Augmentation","58f21469d335afkemu9djchn7ae2149bfcglafmadi56a45a326adiaej57bhhhaaa214224446225aac557"],
+ ["Regal Orb","a99114mkgda99bgbgneeggeaheadb8cfmchpcdhdb7eb78668bh8ch78aca7gd9434114125114755986114"],
+ ["Greater Regal Orb","caa214mkhfdb89dcgodehfebifaeb8bdjchpceidb9eb7a8679f8ci78ac98gebccc114225114654b97667"],
+ ["Perfect Regal Orb","ba9314mkhdba89dcgodfhgebieadb8bdjchpcdhdb7eb78767af8ci78ba97hhhaaa215225214655baa557"],
+ ["Exalted Orb","877104kiea99cbagfbca7db8ljefc9dcaa97654985db8b97656766864db8cb8435104546887877114114"],
+ ["Greater Exalted Orb","a98114ljecbaa99igdca7ca8ljdheacbaaa8664875ca7b97656775764ca8fecdde114446888988445446"],
+ ["Perfect Exalted Orb","a88214lieb99a99igcca6ca7ljefd9cbaa98665985ba7a87656875764b97jjjbbb214546888878667446"],
+ ["Chaos Orb","khf667ec8dca877a97dcajgagd9ba9645875975hfafc8977324876864he8ca7335104434765976655114"],
+ ["Greater Chaos Orb","kie878ec8gea766a97ca9jfagd9dca545976875heaec8a98214976764he9cb9ccc114334765986877668"],
+ ["Orb of Alchemy","336115edb114666875ifbkgckhc557556976gd9db7ea6776225bbc765a9686355711422588b778445114"],
+ ["Vaal Orb","967424qb8ta8ia8i76l96oa6pc9rdak99f43c32h54j76pb9836e44d43f54d53b33214c67834735d77314"],
+ ["Orb of Annulment","aad114efg448ggilmnhikdfhhil33678aiklqrtpqtijo2251149admnpjlnaae1141041149acggj568114"],
+ ["Orb of Chance","eb9446igebaa633d96hebkiffec767743952heapmjcba224424953jhfjhf766114114434dba987214114"],
+ ["Divine Orb","667115jii225769ljjigdgfcfdd446336ifhebaec9gee32511498amjica7987114114114a9a866224114"],
+ ["Lesser Jeweller's Orb","114114544114867fb8b95hd8543114756b86id9743766225214433321966878114014114213324114114"],
+ ["Greater Jeweller's Orb","645114a76535877jechd9fb7fdd668976976976a76c9a769744644543855b89114324755654756214214"],
+ ["Perfect Jeweller's Orb","644214d97555a87fcafb6hd6igd989976c97fb8kgc976aab656543432542666556214213322543433334"],
+ ["Artificer's Orb","223224222334abcklkeed665111333778dec9a8221111444224bca332332443224556556234224224114"],
+ ["Arcanist's Etcher","77655577644411411467977833511411456756723511411422689b12511411411477a125114114114114"],
+ ["Armourer's Scrap","114104667335657777766baacbb778556666665666999667656665544555556335004224334333114114"],
+ ["Blacksmith's Whetstone","878224878325325889eedihf435114447ggfcbb555225114kkkgfe666114114114ffg999114114114114"],
+ ["Glassblower's Bauble","99b114aaaaac6986gd7fcab99a8fee89bafeadcfhead8bdb347hfoebf687adadhd114326969545888335"],
+ ["Gemcutter's Prism","114114657114325ea8b86a98cbb335867764675568bbaccd446664eheaef9ac435214444666acc879114"],
+ ["Scroll of Wisdom","987435755745114214hdbe97534a56114ebbea8446635945657865546114635624877225114114114114"],
+ ["Transmutation Shard","47d1146ah1141148cg7em8dk49g11599b9cg7bg7dk49h115668aab68948c58d114114789566468237114"],
+ ["Regal Shard","889556hfc546114448aacdcaec8a8934968d779feea977668bi58c67c67a32511489g46b115114114114"],
+ ["Chance Shard","878114rqo668115fc9nkfgebmmk225224mickig974hgf225546hfdecbcb9768114546866435214114114"],
+ ["Scarlet Hide","214014744214114d76a54733754215114i98h76955435114435f76d66746115114215224225114114114"],
+ ["Sanguar Thread","325104733224836c45j76d33822324314b66ha7b44413114114423433534225114114114114214114114"],
+ ["Vermilion Gold","645104rid214114833c86jebjf9335214733d74j85844114114444844955114115114224324214114114"],
+ ["Sanguar Resin","114104644114hfeke7g96d75b74114gbcd87a43b64b53534dabe8ag88f67a55978436324646525114114"],
+ ["Crimson Iron","114104c65324214g77h99e87b54224214944955943745114214634955744435014104114214225114114"],
+ ["Bloodvial of Sevira","114014115114114224b98755114014014114b23j44734114114114413a11944435104114114323766236"],
+ ["Expedition Logbook","2252258aa766114999cejdglaab224335889fhm78965511411333478a776435114004113334655114114"],
+ ["Medved's Saga","667546bcc988335iklilnikmhij546aacjmoikmefgaab325668adefikddd335214214335679888214224"],
+ ["Vorana's Saga","778546abca98336jmnmpskmodfg6679acknqikmghjbcd335668acegijdef446214214335679889224214"],
+ ["Uhtred's Saga","668546abc988335kmnjmohjlhjj546abcjmodghfhiabc325668bcffikcee335215214335679789214214"],
+ ["Olroth's Saga","678546bcdaa8335jlmkmoikmjlm6679abknphjldfgabc335667acegikdee445214214235679889225214"],
+ ["Verisium","224115668114336bej89b3bg68b11567b57a34667b78a11546824548d78c67a125226347269348336125"],
+ ["Exceptional Verisium","79d014cgm67a5579bfisxdmu89d3476afbhq8cl68d6ac56958d57b56768a458114336457446225114114"],
+ ["Liquid Verisium","447558fgh33611488a779bcd88a11422689aeghbcebcd336124adhcjrbdg78a1153368dhdeh99b447115"],
+ ["Medved's Crest of the Circle","1151149ad125446dgjhlpabd88a446446abcbbd89a9ac22578aaac556668679114458568456225114114"],
+ ["Vorana's Crest of the Scythe","11411499b21555788a9acdegbcd346557678aab99babd22556889b67856766811445857a447225114114"],
+ ["Uhtred's Crest of the Chalice","225114abd225446efgefhefg99b44645789aabcaac9ac346558bce9ab99b568225458579457235114114"],
+ ["Olroth's Crest of the Sun","225114aac224447egihnudfh9ab446447degcdfcdfabc346568abd9ababc77922434767a457235114114"],
+ ["Protective Alloy","88a22577822522489b89c45757a3473257ad678458348114225555446457336115114345336225124114"],
+ ["Swift Alloy","9ac22579a3352147ae9bg69d44623523657a59d58b34622423548b4ae558336114237248125237125114"],
+ ["Prismatic Alloy","669114ccd3352258gm7bi4693363365586ae79d44811411445769b235235114114235225124124114114"],
+ ["Sovereign Alloy","8ae214cgmaad54679bcntcls67b4472497cn68g57d34622533734866868a67a225447346335225225214"],
+ ["Blazing Flux","834214kec524hc8oidjfbeb9c97645a76keab86b75d64544545655545545544324325224324214214224"],
+ ["Chilling Flux","458224fgi4479acefhbcdabcabc55656699a788778789445445556445445445325324224224224214224"],
+ ["Crackling Flux","45d214fgr22978iddmcclabj78f55855a88e77c65a55d445446446446446436335224224224224214224"],
+ ["Void Flux","62b214jco316d6gjcoibne9ha6c648749b7ea6c84b83f546446546546536536325225324325224214214"],
+ ["Omen of Gambling","335225877335114544ea6a85544114325543643654444114114766544543224114114114114333114114"],
+ ["Omen of Bartering","114014435114444fc7toeheaba9224223a85ie8lhafc8666335445444544433224224114224113113114"],
+ ["Omen of Sinistral Exaltation","325114jhg767hhhaa9b97he8ge8db9dcd877876a86a95db9335657446655335767114114115224115114"],
+ ["Omen of Dextral Exaltation","546324766baa779dcaca8cb7fcb767778ecagd8hf9a87114114877ge8a87a98215115335655224225114"],
+ ["Omen of Catalysing Exaltation","114114114114114d66h88b66635114a46856745e88844214425845g76634324224114224324114224114"],
+ ["Omen of the Ancients","124114336114113756977545335114534742hebcaa334114335964jihcba224114114324877334114114"],
+ ["Omen of Sinistral Crystallisation","657114556115114545eecgge766114115656b98dcba99114114335766776546114114225446556114114"],
+ ["Omen of Resurgence","225114jji768hhiaaa89989aa99dccdcd7aa7dc688335cbb33569a379467378668114115125225125114"],
+ ["Omen of Amelioration","114225336bab67a9ef9ef9baddd7685798ef8bcddc989114125579557778a99215114336546115225114"],
+ ["Omen of Refreshment","3351148881141255789bbdgg9a92353795ce5bddhhacc13535837947a789568246014235125225114125"],
+ ["Diluted Liquid Ire","335114999115658lihkhghff678115857c43a42d65955115535j98e66e66424114114536425215114114"],
+ ["Diluted Liquid Guilt","335014aa9125447mikkijigh788115758c57a46d7a857115325jbed79e8a425114114436435225114114"],
+ ["Diluted Liquid Greed","446114aa9226446njhlkhjjg788125656e93b83fb6b65115324lh9ea5gc8544114114435434324114114"],
+ ["Liquid Disgust","a99114567124778784aa59a5786114345ed7ba6663454114114776774aa7454114115114224675115214"],
+ ["Liquid Despair","aaa2155662256696799ac9bd567114226bdg68a57a23611411445834756a237114114114114337114214"],
+ ["Liquid Paranoia","989215667215768fc7ihahg9776115546mmcgf7dc6554114114996974b96555114114114324765214214"],
+ ["Liquid Envy","8881145661147899e7eibcfb568114567fmdaf87b83471141246996896ba246114114114234477114214"],
+ ["Concentrated Liquid Suffering","445214346224667667ccc344335224bbcccc666445225214777666555555345446556666444344778335"],
+ ["Ancient Diluted Liquid Ire","3350149a9115778a88gfe999678114978e67a44443445114325f97855855324114114435424225114114"],
+ ["Ancient Diluted Liquid Guilt","336014aa9115768989gfe999688114878d6ab47444445114224f8b857857325014114336435225114114"],
+ ["Ancient Diluted Liquid Greed","446104aaa225668988gfd9aa678125878e85c84443545114114gd8975965435114114435535325114114"],
+ ["Ancient Liquid Disgust","999114678114a96da5hd9654566214555je4c93764444115114b85b83873544114114114323874114114"],
+ ["Ancient Liquid Despair","bba11478722588a568abd44556711534746e35b45834711411435a46d45b24911411411512534b115114"],
+ ["Ancient Liquid Paranoia","999115678115998ba7dda444566115446hg8985665344114114775885775445114114114224675114114"],
+ ["Ancient Liquid Envy","9991146781149cb9ebaec4545661145777kh5a85653451141245ba6a9668345114114114245488114114"],
+ ["Potent Liquid Melancholy","6663249aa99bhhhjjkkllfgfaab446ddelllefecda9aa335668aaaac9cf9566225214557666665224225"],
+ ["Potent Liquid Ferocity","877324999aacgggjjjkkkgggbbb557ccdllmgfecb8aaa446778aaab96fb6755325224446766854324225"],
+ ["Potent Liquid Contempt","656225aab99biijjjjkklfefaab335eeflkleddd89a9a335668a99c66f55535224214557646624214224"],
+ ["Ancient Potent Liquid Melancholy","6662249aa657iiijjjgheceaaab335eeeiiibb9572bcc556bbaab6bc9776ba9434555666775664444224"],
+ ["Preserved Cranium","114104aa8224335aa8ggeeecefa455344786453898897445334334556666666224114114114114114114"],
+ ["Preserved Jawbone","114115777aba236565dcceeccca55689aaba99a998887114566887988555335114225445225114114114"],
+ ["Preserved Collarbone","114666aa9345115115877bbba98114115665aa8777666115345224667114115115225114114114115114"],
+ ["Altered Collarbone","b8a746a77324435a77966b88b78435645856b88755435224867876434546214214435445324224224224"],
+ ["Preserved Rib","446114887335335998eecbca9a9788344555886666999445233334444445457335113114114114114114"],
+ ["Omen of Abyssal Echoes","566114ce7455888aa79b4ej4fia566776998bb8fgaeg8675656766766777444224336436335234114114"],
+ ["Omen of the Sovereign","114114676114114cb8lmcnqefhb114114bb8jlcij9eg83351136559a7ef8897224114114225114114113"],
+ ["Omen of the Liege","325014546114666jideeagfa114114666fg8775dd9566225114jkegibefb445113114334334114115115"],
+ ["Omen of Putrefaction","114114114335335bc6gib895675335446775bd6794334114114114224445555215104115234114114114"],
+ ["Omen of Light","114104224115444jlcjmcae6887114333bc69b59c4453435334684563573223114225113123123114114"],
+ ["Omen of Sinistral Necromancy","114014114114336556ce6ce4123114114554774aa4443224114224543773554114004115224333224114"],
+ ["Omen of Dextral Necromancy","115114447115114435555776447326114434987a97556114114224434il7794115014114114572343114"],
+ ["Breach Splinter","114114979114014114225d68d68215014114114535b6873901411411421585a326104114114115427104"],
+ ["Call of the Shadows","ca8546a87547214987986ba8656335555655865866545325445555765435225114325435324114114114"],
+ ["Simulacrum Splinter","88a114565114114ghifff565343114568efe887565335115899897444224114114114113114114114114"],
+ ["Deadly Fate","114104889114224444986a98343225114333655776444225114223223888224114114114114667115114"],
+ ["Cowardly Fate","556114667225114335ba8777224114114556bb9ghg225114014335787788225114114114566335114114"],
+ ["Victorious Fate","bbb114787336335bbb6666775666684469a9566456566557114677566455566235114667445224225115"],
+ ["Cryptic Key","888225787556114114336667114114225556778114114114235887887114114114114546325114114114"],
+ ["Raven's Reflection","dfe457dfg447113799dffcdebde3466789bbcegbdd78a1236998bb9bc579345123578235124235224123"],
+]
+const names=bank.map(([name])=>name)
+const descriptors=bank.map(([,key])=>Array.from(key,t=>parseInt(t,36)*7))
+// Compare the lower icon and right edge, leaving the stack text out of the
+// signature. Fractional tile coverage makes small quad cells less sensitive
+// to rounding and one-pixel shifts.
+function signature({data,width},x,y,step){
+ const v=[]
+ for(let j=0;j<6;j++)for(let i=j<2?4:0;i<6;i++){
+  const a=x+(.05+i*.15)*step,b=a+.15*step,c=y+(.05+j*.15)*step,d=c+.15*step
+  let r=0,g=0,bl=0
+  for(let iy=Math.floor(c);iy<d;iy++){
+   const dy=Math.min(iy+1,d)-Math.max(iy,c)
+   for(let ix=Math.floor(a);ix<b;ix++){
+    const area=dy*(Math.min(ix+1,b)-Math.max(ix,a))
+    const k=(iy*width+ix)*4
+    r+=data[k]*area;g+=data[k+1]*area;bl+=data[k+2]*area
+   }
+  }
+  const area=.0225*step*step
+  r/=area;g/=area;bl/=area
+  // Unify green hover tint and dark backgrounds near the icon's silhouette.
+  const dark=Math.max(0,1-Math.min(r,Math.min(g,bl))/74)
+  if(r<60&&g-r>14&&bl-g<6&&Math.abs(r-bl)<15){
+   g-=20*dark;bl+=19*dark
+  }
+  v.push(r,g,bl)
+ }
+ return v
+}
+function distance(a,b){
+ let s=0
+ for(let i=0;i<a.length;i++)s+=(a[i]-b[i])**2
+ return Math.sqrt(s/a.length)
+}
+function badge({data,width},left,top,step){
+ const a=left+step*.60,b=left+step*.97,c=top+step*.60,d=top+step*.94
+ let white=0
+ for(let j=Math.ceil(c);j<d;j++)for(let i=Math.ceil(a);i<b;i++){
+   const p=(j*width+i)*4
+   white+=Math.max(0,Math.min(data[p],data[p+1],data[p+2])-55)
+ }
+ return white/(step*step)
+}
+function identify(pic,box,row,col){
+ const {x,y,n,step}=box
+ const left=x+col*step,top=y+row*step
+ if(step<15||!Number.isFinite(left+top+step)||row<0||col<0||row>=n||col>=n||
+    left<-.02*step||top<-.02*step||left+.98*step>pic.width||top+.98*step>pic.height)return null
+ const errors=new Float32Array(names.length).fill(Infinity)
+ const d=.027*step
+ for(const ox of [0,-d,d])for(const oy of [0,-d,d]){
+   const v=signature(pic,left+ox,top+oy,step)
+   for(let i=0;i<descriptors.length;i++){
+    const error=distance(v,descriptors[i])
+    if(error<errors[i])errors[i]=error
+   }
+ }
+ let winner=-1,best=Infinity,next=Infinity
+ for(let i=0;i<errors.length;i++){
+  const error=errors[i]
+  if(error<best){next=best;best=error;winner=i}
+  else if(error<next)next=error
+ }
+ if(winner<0||best>10)return null
+ const name=names[winner]
+ // The base, Greater and Perfect orbs can differ only in a tiny II or III.
+ // Require matching white ink in that corner as well as a close art match.
+ // In particular an unseen Perfect Chaos must not become Greater Chaos.
+ if(/(Chaos Orb|Exalted Orb|Regal Orb|Orb of Transmutation|Orb of Augmentation)$/.test(name)){
+  const white=badge(pic,left,top,step)
+  const cut=step<27?2.5+(step-22)*.085:Math.min(3.55,2.92+(step-27)*.025)
+  const greater=name.startsWith('Greater '),perfect=name.startsWith('Perfect ')
+  if((greater||perfect)!==(white>1.45)||perfect&&white<cut+.07||greater&&white>cut-.07)return null
+  if(next-best<Math.max(.85,best*.14))return null
+ }else if(next-best<Math.max(2.1,best*.34))return null
+ return name
+}
+return {identify,names}
+})()

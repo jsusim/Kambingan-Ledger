@@ -1,0 +1,53 @@
+.group-community{--route:#81ddda;--wash:#193335;--edge:#2e5559}
+.farmTabs a{flex:1 1 auto;padding-inline:9px}
+.cmPage{font-variant-numeric:tabular-nums;--cm-gap:18px}
+.cmPage select{width:auto;max-width:100%;padding:9px 27px 9px 12px;cursor:pointer}
+.cmPage .cmHead{border-color:#305458;background:linear-gradient(118deg,#132a2d,#121d2b);padding:24px}
+.cmPage h2{font-size:1.17rem;margin:0}
+.cmHead h2{font-size:1.47rem;letter-spacing:-.035em}
+.cmPage .eyebrow{color:var(--accent);margin-bottom:3px}
+.cmStats{display:grid;grid-template-columns:1.1fr .8fr 1.15fr 1fr;border-block:1px solid #30434c;padding:16px 0;margin:20px 0 13px}
+.cmStats>div{padding-inline:22px;border-left:1px solid #30434c;min-width:0}
+.cmStats>div:first-child{padding:0;border:0}
+.cmStats small,.cmPage small{display:block;font-size:.8rem;color:var(--sub)}
+.cmStats strong{display:block;font-size:1.03rem;font-weight:600;margin-top:4px}
+.cmPage p,.cmHelp{color:#c0d1de;font-size:.9rem;line-height:1.6}
+.cmHelp b{font-weight:600}
+.cmPage .panel{margin:0 0 var(--cm-gap)}
+.cmPage .panel>p{margin-top:9px}
+.cmGrid{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:var(--cm-gap)}
+.cmPage a,.cmAside a,.cmStone a{color:#94e8d1;text-decoration:none}
+.cmPage a:hover,.cmAside a:hover,.cmStone a:hover{text-decoration:underline}
+.cmPage .row>a,.cmPage .hl button{font-size:.88rem}
+.cmSample,.cmPrices>div,.cmEvent,.cmLead,.cmSources>div{border-top:1px solid var(--line);padding:15px 0}
+.cmSample{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cmSample>div:last-child{text-align:right;white-space:nowrap}
+.cmSample>div>button{padding:0;text-align:left;min-height:0;font-size:.96rem}
+.cmSample small a{color:var(--sub)}
+.cmSample small{margin-top:3px}
+.cmSample:first-of-type,.cmSample+div,.cmPage .panel>p+.cmSample,.cmPrices,.cmLead:first-of-type,.cmSources{margin-top:11px}
+.cmSample+.cmSample{margin-top:0}
+.cmPrices>div{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:11px;line-height:1.45;font-size:.92rem}
+.cmPrices>div a{color:#d8e4f1;overflow-wrap:anywhere}
+.cmPrices small{display:inline;font-weight:400}
+.cmIndex{color:#879eb3}
+.cmBy{display:flex;align-items:center;gap:8px;margin-bottom:7px;color:var(--sub);font-size:.83rem}
+.cmLang{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.07em;color:#abdfef;background:#1a3344;padding:3px 7px;border-radius:4px}
+.cmLead h3{font-size:1.02rem;line-height:1.5;margin:0 0 5px;overflow-wrap:anywhere}
+.cmLead .hl{gap:8px}
+.cmLead button.link{padding:6px 0 0;min-height:0}
+.cmEvent:last-child,.cmLead:last-child,.cmSample:last-child,.cmPrices>div:last-child{padding-bottom:0}
+.cmChecks summary,.cmAside summary{color:#c8dbee;font-size:.96rem;font-weight:600;cursor:pointer}
+.cmChecks details+details{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.cmSources>div{display:grid;grid-template-columns:auto 1fr auto;align-items:center;font-size:.86rem;gap:3px 9px}
+.cmSources small{grid-column:2/-1}
+.cmChecks .cmEvent{padding-top:10px;font-size:.88rem;margin-top:10px;overflow-wrap:anywhere}
+.cmEmpty{padding:18px 0 0;color:var(--sub);font-size:.9rem}
+.cmAside{padding:14px 18px;color:#bcd0e2;background:#111f2a;border:1px solid #2b4354;border-radius:11px;font-size:.9rem}
+.cmAside p{margin:10px 0}
+.cmRank{display:flex;gap:8px 20px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:15px}
+.cmPulse{height:7px;width:7px;background:#7cebd6;border-radius:50%}
+@media(max-width:1240px){.farmTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.farmTabs a{font-size:.91rem;padding:11px 4px;gap:6px}.farmTabs .group-setups{grid-column:auto;flex-direction:row}}
+@media(max-width:950px){.cmStats{grid-template-columns:1fr 1fr;gap:18px 10px}.cmStats>div{border:0;padding:0}.cmGrid{display:flex;flex-direction:column-reverse;gap:0}.cmPage{--cm-gap:12px}.cmPage .panel{padding:17px}}
+@media(max-width:780px){.farmTabs a,.farmTabs .group-setups{position:relative;flex-direction:column;text-align:center;gap:4px;font-size:.81rem;padding:8px 2px;height:100%}.cmPulse{position:absolute;top:8px;right:16%}.cmPage .hl{gap:8px}.cmStats strong{font-size:.91rem}.cmLead button.link{white-space:normal;text-align:left}.cmPage .cmHead select,.cmPage .cmHead button{font-size:.84rem;min-height:40px;padding:8px 10px}.cmPage .cmHead .hl{flex-wrap:wrap}.cmPrices>div{gap:6px}.cmPrices small{display:block;text-align:right}.cmPage .cmHead{padding:16px}}
+

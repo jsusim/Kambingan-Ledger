@@ -1,0 +1,25 @@
+#liqTotal{margin:3px 0;color:var(--accent);font-size:clamp(1.65rem,4vw,2.2rem);overflow-wrap:anywhere}
+#liquidation .liq-filters{margin:20px 0 10px;padding-top:16px;border-top:1px solid var(--line);align-items:end}
+#liquidation .liq-filters label:not(.inline){display:grid;gap:5px;min-width:0}
+#liquidation .liq-filters input[type=number]{width:9rem}
+#liquidation .liq-filters .inline{min-height:40px}
+#liquidation .liq-qty{width:7rem;padding:6px 8px;min-height:36px;text-align:right;font-variant-numeric:tabular-nums}
+#liqRows td:first-child{white-space:normal;min-width:13rem;overflow-wrap:anywhere}
+#liqRows td:last-child small{overflow-wrap:anywhere;white-space:normal;min-width:12rem}
+#liqRows td small{margin-top:3px}
+@media(max-width:610px){
+ #liquidation .liq-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #liquidation .liq-filters label:first-child,#liquidation .liq-filters .inline{grid-column:1/-1}
+ #liquidation .liq-filters input[type=number]{width:100%}
+}
+@media(max-width:760px){
+ #liqRows .table{overflow:visible;max-height:none}
+ #liqRows table,#liqRows tbody{display:block;white-space:normal}
+ #liqRows thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ #liqRows tr{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:10px;padding:15px 0;border-top:1px solid var(--line)}
+ #liqRows td{min-width:0;text-align:left;border:0;padding:0;overflow-wrap:anywhere}
+ #liqRows td:first-child,#liqRows td:last-child{grid-column:1/-1}
+ #liqRows td::before{content:attr(data-title);display:block;font-size:.82rem;color:var(--sub);margin-bottom:4px}
+ #liqRows td:last-child::before{display:inline;margin-right:6px}
+ #liqRows td:last-child small{display:inline-block;margin-left:6px;min-width:0}
+}
