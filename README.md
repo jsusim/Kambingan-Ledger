@@ -1,5 +1,6 @@
 # Kambingan Ledger
 
+[![Leave a one-time tip on Ko-fi](ko-fi.svg)](https://ko-fi.com/dew0102)
 [![Support Kambingan Ledger on Patreon](patreon.svg)](https://www.patreon.com/cw/Dew136)
 
 **Track how much you earn per hour in Path of Exile 2.** Take a stash snapshot before and after farming. Kambingan Ledger compares your stack counts, values the changes in Divine Orbs, and saves each run on your PC.
@@ -56,7 +57,7 @@ When [filing an issue](https://github.com/jsusim/Kambingan-Ledger/issues), inclu
 
 ## Support Kambingan Ledger
 
-If Ledger helps you plan a farm or track your earnings, you can [support Dew on Patreon](https://www.patreon.com/cw/Dew136). Support is optional. You can also help by reporting a missed item or sharing a reproducible bug.
+Kambingan Ledger is free to use. If it helps you plan a farm or track your earnings, you can [leave Dew a one-time tip on Ko-fi](https://ko-fi.com/dew0102) or [support Dew on Patreon](https://www.patreon.com/cw/Dew136). You can also help by reporting a missed item or sharing a reproducible bug.
 
 ## For developers
 
