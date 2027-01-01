@@ -5,6 +5,7 @@ import re
 import subprocess
 import tempfile
 import zlib
+from xml.etree import ElementTree
 from pathlib import Path
 from struct import pack
 
@@ -122,6 +123,44 @@ def icon(size):
             + chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
 
 
+def version_info(manifest):
+    """Build the Windows Details tab from the manifest's four-part version."""
+    identity = ElementTree.fromstring(manifest).find("{urn:schemas-microsoft-com:asm.v1}assemblyIdentity")
+    version = identity.attrib["version"]
+    major, minor, patch, build = map(int, version.split("."))
+    assert all(0 <= v <= 65535 for v in (major, minor, patch, build))
+    product = f"{major}.{minor}" + (f".{patch}" if patch else "")
+    if f"const version='v{product}'" not in Path("../web/updates.js").read_text():
+        raise SystemExit("Windows and desktop release versions differ.")
+
+    def wide(text):
+        return (text + "\0").encode("utf-16le")
+
+    def pad(data):
+        return data + bytes(-len(data) % 4)
+
+    def block(key, value=b"", children=(), binary=False):
+        # Offsets are DWORD-aligned. Text lengths are measured in UTF-16
+        # code units including the terminator, binary lengths in bytes.
+        length = len(value) if binary else len(value) // 2
+        data = pad(pack("<3H", 0, length, int(not binary)) + wide(key)) + value
+        for child in children:
+            data = pad(data) + child
+        return pack("<H", len(data)) + data[2:]
+
+    hi = major << 16 | minor
+    lo = patch << 16 | build
+    fixed = pack("<13I", 0xFEEF04BD, 0x10000, hi, lo, hi, patch << 16,
+                 0x3F, 0, 0x40004, 1, 0, 0, 0)
+    names = {"FileDescription": "Kambingan Ledger Desktop", "FileVersion": version,
+             "InternalName": "KambinganLedger", "OriginalFilename": "KambinganLedger.exe",
+             "ProductName": "Kambingan Ledger", "ProductVersion": product}
+    strings = block("040904B0", children=[block(k, wide(v)) for k, v in names.items()])
+    translation = block("Translation", pack("<2H", 0x0409, 1200), binary=True)
+    return block("VS_VERSION_INFO", fixed, [block("StringFileInfo", children=[strings]),
+                                           block("VarFileInfo", children=[translation])], binary=True)
+
+
 def resources(directory):
     # PE resource tree: type -> resource ID -> language -> IMAGE_RESOURCE_DATA_ENTRY.
     sizes = [16, 24, 32, 48, 64, 128, 256]
@@ -129,7 +168,8 @@ def resources(directory):
     group = pack("<3H", 0, 1, len(icons))
     for index, size in enumerate(sizes, 1):
         group += pack("<4B2HIH", size % 256, size % 256, 0, 0, 1, 32, len(icons[index]), index)
-    tree = {3: icons, 14: {1: group}, 24: {1: Path("companion.manifest").read_bytes()}}
+    manifest = Path("companion.manifest").read_bytes()
+    tree = {3: icons, 14: {1: group}, 16: {1: version_info(manifest)}, 24: {1: manifest}}
     # Even a completely RIP-relative program needs a base relocation table
     # for ASLR. Keep an absolute entry-point pointer in read-only data.
     lines = ['.section .rdata,"a"', '.balign 8', '.quad start',

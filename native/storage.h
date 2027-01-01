@@ -23,7 +23,8 @@ typedef struct {DWORD cb;unsigned char *ptr;} KlBlob;
 extern BOOL CryptProtectData(KlBlob*,const WCHAR*,KlBlob*,void*,void*,DWORD,KlBlob*);
 extern BOOL CryptUnprotectData(KlBlob*,WCHAR**,KlBlob*,void*,void*,DWORD,KlBlob*);
 extern void *LocalFree(void*);
-static void *klDb,*klLock;
+static void *klDb,*klLock,*klArchive;
+static int klArchiveReady,klUpgradeBlocked;
 static size_t klLen(const char *p){size_t n=0;while(p[n])n++;return n;}
 static int klEqual(const char *a,const char *b){while(*a&&*a==*b)a++,b++;return *a==*b;}
 static int klPrefix(const char *a,const char *b){while(*b)if(*a++!=*b++)return 0;return 1;}
@@ -41,6 +42,69 @@ static int klSetup(void){
   "CREATE TABLE IF NOT EXISTS aux(k INTEGER PRIMARY KEY, val BLOB NOT NULL);"
   "CREATE TRIGGER IF NOT EXISTS trim_versions AFTER INSERT ON states BEGIN DELETE FROM states WHERE rev<=new.rev-12; END;");
 }
+/* The archive is deliberately independent of states and its rolling trigger.
+   Copy only a committed ledger document. Credentials, feeds, and all other
+   aux rows stay out of the archive. Never accept document bytes from a backup
+   request. All archive operations run under klLock or before server startup. */
+static int klArchiveSetup(void){
+ return sqlite3_exec(klArchive,
+  "PRAGMA synchronous=FULL; PRAGMA secure_delete=ON; PRAGMA busy_timeout=3000;"
+  "CREATE TABLE IF NOT EXISTS copies(id INTEGER PRIMARY KEY AUTOINCREMENT,"
+  " reason INTEGER NOT NULL, created INTEGER NOT NULL, rev INTEGER NOT NULL, doc BLOB NOT NULL);"
+  "CREATE TRIGGER IF NOT EXISTS trim_copies AFTER INSERT ON copies BEGIN "
+  " DELETE FROM copies WHERE id IN (SELECT id FROM copies WHERE reason=NEW.reason "
+  " ORDER BY id DESC LIMIT -1 OFFSET CASE NEW.reason WHEN 1 THEN 4 ELSE 8 END); END;",0,0,0)==0;
+}
+static int klSnapshotLocked(int reason,int expected){
+ void *src=0,*dst=0;int status=500;
+ if(sqlite3_prepare_v2(klDb,"SELECT rev,doc FROM states ORDER BY rev DESC LIMIT 1",-1,&src,0))return 500;
+ int step=sqlite3_step(src);
+ if(step==101)status=expected>0?409:200; /* Empty PC, nothing to preserve. */
+ if(step==100){
+  int rev=sqlite3_column_int(src,0);
+  const void *doc=sqlite3_column_blob(src,1);
+  int n=sqlite3_column_bytes(src,1);
+  if(expected>=0&&rev!=expected)status=409;
+  else if(klArchiveReady&&doc&&n>0&&n<=16777216&&
+    !sqlite3_prepare_v2(klArchive,
+     "INSERT INTO copies(reason,created,rev,doc) SELECT ?1,CAST(strftime('%s','now') AS INTEGER),?2,?3 "
+     "WHERE NOT EXISTS(SELECT 1 FROM copies WHERE id=(SELECT max(id) FROM copies WHERE reason=?1) "
+     "AND rev=?2 AND doc=?3)",-1,&dst,0)&&
+    !sqlite3_bind_int(dst,1,reason)&&!sqlite3_bind_int(dst,2,rev)&&
+    !sqlite3_bind_blob(dst,3,doc,n,0)&&sqlite3_step(dst)==101)status=200;
+ }
+ /* Keep src alive until the SQLITE_STATIC binding in dst has been released. */
+ if(sqlite3_finalize(dst))status=500;
+ if(sqlite3_finalize(src))status=500;
+ return status;
+}
+static int klBeforeRestore(int expected){
+ if(expected<0)return 400;
+ AcquireSRWLockExclusive(&klLock);
+ int status=klUpgradeBlocked?500:klSnapshotLocked(2,expected);
+ ReleaseSRWLockExclusive(&klLock);
+ return status;
+}
+/* Increase for each desktop release. v1.2 and earlier have user_version 0.
+   Commit the independent archive first. A crash before the marker commits
+   simply retries the same idempotent snapshot on the next launch. */
+#define KL_STORAGE_RELEASE 10303
+static int klMarkUpgrade(int version){
+ void *st=0;int prior=-1,ok=0;
+ if(!klSql("BEGIN IMMEDIATE"))return 0;
+ if(!sqlite3_prepare_v2(klDb,"PRAGMA user_version",-1,&st,0)&&sqlite3_step(st)==100)
+  prior=sqlite3_column_int(st,0);
+ if(!sqlite3_finalize(st)&&prior>=0){
+  if(prior==version)ok=1;
+  else if(prior<version&&klSnapshotLocked(1,-1)==200){
+   char set[48]="PRAGMA user_version=";
+   *klDigits(set+klLen(set),(unsigned)version)=0;
+   ok=klSql(set);
+  }
+ }
+ if(ok&&klSql("COMMIT"))return 1;
+ klSql("ROLLBACK");return 0;
+}
 static int klOpen(void){
  WCHAR path[260];DWORD n=GetEnvironmentVariableW(L"LOCALAPPDATA",path,260);
  if(n<3||n>210)return 0;
@@ -48,13 +112,21 @@ static int klOpen(void){
  while(*p)path[n++]=*p++;
  path[n]=0;
  if(!CreateDirectoryW(path,0)&&GetLastError()!=183)return 0;
+ DWORD folder=n;
  p=L"\\Ledger.sqlite3";while(*p)path[n++]=*p++;
  path[n]=0;
- return !sqlite3_open16(path,&klDb)&&klSetup();
+ if(sqlite3_open16(path,&klDb)||!klSetup())return 0;
+ n=folder;p=L"\\Backups.sqlite3";while(*p)path[n++]=*p++;
+ path[n]=0;
+ klArchiveReady=!sqlite3_open16(path,&klArchive)&&klArchiveSetup();
+ /* Preserve read/export access even if an upgrade cannot proceed. */
+ klUpgradeBlocked=!klMarkUpgrade(KL_STORAGE_RELEASE);
+ return 1;
 }
 /* Valid revision is required for compare-and-swap. An old view can never
    replace data from a newer view. Aux keys 1..4 hold quotes, DPAPI bytes, parsed guide data and scheduler metadata. */
 static int klWrite(int kind,int rev,const void *buf,int n){
+ if(!kind&&klUpgradeBlocked)return 500;
  void *st=0;int rc=500;
  const char *query=kind?"INSERT OR REPLACE INTO aux(k,val) VALUES(?1,?2)":
   "INSERT INTO states(rev,doc) SELECT ?1+1,?2 WHERE ?1=COALESCE((SELECT max(rev) FROM states),0)";
@@ -86,6 +158,51 @@ static void *klRead(int kind,int older,size_t *length,int *rev){
 }
 static void klJson(uintptr_t c,int status,const char *s){answer(c,status,"application/json; charset=utf-8",s,klLen(s));}
 static void klResult(uintptr_t c,int status){klJson(c,status,status==200?"{\"ok\":true}":"{\"ok\":false}");}
+/* List compact [id, reason, Unix seconds, revision] tuples, newest first.
+   12 x (4 unsigned 32-bit values + punctuation) fit in 640 bytes. */
+static void klBackups(uintptr_t c){
+ char out[640],*p=out;*p++='[';
+ void *st=0;int step=0;
+ AcquireSRWLockExclusive(&klLock);
+ if(klArchiveReady&&!sqlite3_prepare_v2(klArchive,
+    "SELECT id,reason,created,rev FROM copies ORDER BY id DESC LIMIT 12",-1,&st,0)){
+  while((step=sqlite3_step(st))==100){
+   if(p!=out+1)*p++=',';
+   *p++='[';
+   for(int i=0;i<4;++i){
+    if(i)*p++=',';
+    p=klDigits(p,(unsigned)sqlite3_column_int(st,i));
+   }
+   *p++=']';
+  }
+ }
+ if(sqlite3_finalize(st))step=0;
+ ReleaseSRWLockExclusive(&klLock);
+ *p++=']';*p=0;
+ if(step==101)klJson(c,200,out);else klResult(c,500);
+}
+static void klBackupRead(uintptr_t c,int id){
+ if(id<=0){klResult(c,400);return;}
+ void *st=0,*copy=0;int status=500,n=0;
+ AcquireSRWLockExclusive(&klLock);
+ if(klArchiveReady&&!sqlite3_prepare_v2(klArchive,"SELECT doc FROM copies WHERE id=?1",-1,&st,0)&&
+    !sqlite3_bind_int(st,1,id)){
+  int step=sqlite3_step(st);
+  if(step==101)status=404;
+  if(step==100){
+   const void *raw=sqlite3_column_blob(st,0);
+   n=sqlite3_column_bytes(st,0);
+   if(raw&&n>0&&n<=16777216&&(copy=HeapAlloc(GetProcessHeap(),0,n))){
+    memcpy(copy,raw,n);status=200;
+   }
+  }
+ }
+ if(sqlite3_finalize(st))status=500;
+ ReleaseSRWLockExclusive(&klLock);
+ if(status==200)answer(c,200,"application/json; charset=utf-8",copy,n);
+ else klResult(c,status);
+ if(copy)HeapFree(GetProcessHeap(),0,copy);
+}
 static void klReadState(uintptr_t c,int kind,int older){
  if(older<0||older>=12){klResult(c,400);return;}
  int rev;size_t n;
@@ -99,6 +216,9 @@ static void klReadState(uintptr_t c,int kind,int older){
   if(!out)klResult(c,500);
   else{
    memcpy(out,"{\"gen\":",7);char *p=klDigits(out+7,(unsigned)rev);
+   if(klUpgradeBlocked){
+    const char *flag=",\"backupBlocked\":true";while(*flag)*p++=*flag++;
+   }
    memcpy(p,",\"doc\":",7);p+=7;memcpy(p,buf,n);p+=n;*p++='}';
    answer(c,200,"application/json; charset=utf-8",out,p-out);
    HeapFree(GetProcessHeap(),0,out);
@@ -135,6 +255,6 @@ static void klSend(uintptr_t c,int once,char *body,size_t n){
   if(out.cb&&out.cb<402&&!out.ptr[out.cb-1]&&netValidHook((char*)out.ptr)&&body[0]=='{')discordSend(c,(char*)out.ptr,body);
   else klResult(c,400);
   klForget(out.ptr,out.cb);LocalFree(out.ptr);
- }else klResult(c,500);
+ }else klResult(c,422); /* Saved destination cannot be unlocked on this account. */
  HeapFree(GetProcessHeap(),0,raw);
 }
