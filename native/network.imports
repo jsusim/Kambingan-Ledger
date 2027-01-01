@@ -1,0 +1,2 @@
+winhttp WinHttpOpen WinHttpConnect WinHttpOpenRequest WinHttpSetOption WinHttpSetTimeouts WinHttpSendRequest WinHttpReceiveResponse WinHttpQueryHeaders WinHttpReadData WinHttpCloseHandle
+kernel32 GetProcessHeap HeapAlloc HeapFree GetTickCount64

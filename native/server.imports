@@ -1,0 +1,4 @@
+kernel32 GetProcessHeap HeapAlloc HeapFree GetTickCount64 GetFileAttributesW CreateThread CloseHandle Sleep
+shell32 SHGetFolderPathW ShellExecuteW
+ole32 CoCreateGuid
+ws2_32 WSAStartup WSASocketW setsockopt bind getsockname listen accept recv send closesocket

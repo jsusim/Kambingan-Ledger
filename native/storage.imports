@@ -1,0 +1,4 @@
+winsqlite3 sqlite3_open16 sqlite3_exec sqlite3_prepare_v2 sqlite3_bind_blob sqlite3_bind_int sqlite3_step sqlite3_finalize sqlite3_changes sqlite3_column_blob sqlite3_column_int sqlite3_column_bytes
+crypt32 CryptProtectData CryptUnprotectData
+kernel32 LocalFree AcquireSRWLockExclusive ReleaseSRWLockExclusive
+user32 PostMessageW
