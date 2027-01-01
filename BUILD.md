@@ -1,4 +1,4 @@
-# Kambingan Ledger Desktop 1.2 beta
+# Kambingan Ledger Desktop 1.3
 
 See START-HERE.txt for setup, privacy and migration. This source distribution contains no player data or working Discord credentials. It builds the desktop application without the web server, npm packages, ChatGPT or an account.
 
@@ -29,9 +29,25 @@ To check a private JSON export too, supply its absolute path as the first argume
 - native/server.h binds an ephemeral loopback port. The launch URL supplies a per-launch token in the fragment. The UI removes the fragment. All data requests require the token.
 - native/storage.h uses Windows SQLite with revision checks and retains 12 committed versions. It protects the optional webhook with Windows DPAPI. The farming database and exported JSON are not encrypted by the application.
 - native/hotkey.h and native/capture.h handle the foreground game check and in-memory screenshot queue.
-- native/network.h restricts outgoing requests to fixed market sources and the configured Discord destination.
+- native/network.h restricts outgoing requests to fixed market, GitHub and public guide endpoints and the configured Discord destination.
 - web/ contains the scanner, ledger, UI, guides, analytics, reporting and migration code. web/desktop-start.js loads state before the rest of the bundle. web/recovery.js validates a backup before a replacement.
 - Tests use fictitious webhook strings. No personal webhook is a build input.
+
+## Desktop v1.3
+
+- The v1.3 Windows build is 1.3.0.4. The manifest sets the numeric build. The build script uses it for the executable file version and derives the public product version from it. Users upgrading from an older build keep their saved update filters. New installations check stable releases by default.
+- Bump `KL_STORAGE_RELEASE` in `native/storage.h` for every desktop version, together with the manifest, release tag, user agents, dashboard, docs and changelog. Older releases had SQLite user_version 0. The main state stays readable when an upgrade snapshot fails. New state writes are blocked until a successful retry. `Backups.sqlite3` is a separate local archive. It stores committed documents, excluding auxiliary data such as the protected webhook. It shares the same physical disk, so keep separate exports.
+- `web/scan-review.js` stores unresolved data against snapshot IDs. `web/pause.js` controls break recording, while `web/ledger.js` bounds the calculations to the observed session. Recovery validates both structures. Archived price snapshots are preserved.
+- `web/updates.js` compares the 30 most recent public releases, accepts vMAJOR.MINOR or vMAJOR.MINOR.PATCH with an optional beta suffix and requires an uploaded Kambingan-Ledger Windows-x64 ZIP. The official release link is constructed locally from the validated tag. Only an explicit click leaves the app. `web/bug-report.js` produces a local allowlisted template. No support destination receives data automatically.
+- Guide revisions follow [the reviewed data workflow](data/README.md). The app reads `data/strategy-guide.json` on the public main branch. The guide and release endpoints are independent. A missing file leaves the bundled v0.38 guide or the last compatible saved revision available.
+
+## Discord session delivery
+
+The automatic path requires a saved Windows webhook and a separate affirmative setting for session reports. A test with a new URL uses /once. Saved tests and reports use /post. The native client identifies itself to Discord, requests wait=true and requires HTTP 200 with a top-level message ID in the response for confirmation. It discards the ID. It returns a small local acknowledgement or numeric diagnostics for the connection stage, WinHTTP error, HTTP status, Discord error and retry delay when available. It never forwards the external message or credentials.
+
+A queued session and its Pending marker are saved together before sending. Only the in-memory job created by an explicit finish can dispatch automatically. A stale marker on reopening offers manual retry. Confirmed sends cannot be retried from the automatic report control. Manually sending to the saved destination from the History preview resolves a failed report on success. Sharing to a one-time destination leaves its delivery status unchanged. The database keeps statuses outside exported run data.
+
+The native fixture tests/webhook.c connects the local server parser and SQLite storage to fake DPAPI and WinHTTP implementations. tests/desktop.mjs exercises the packaged UI with simulated HTTP. For Windows QA, opt in using a dedicated test channel, restart, test the saved webhook with the URL blank, then finish a scanned run and compare History with the channel.
 
 ## Community updater
 
@@ -58,6 +74,8 @@ The user enables this feature under Strategies → Local AI. The local dashboard
 Windows QA should test model discovery and a real review, pause during a call, switch models, open source links, restart the app, verify resumption, and run through a complete automatic interval. Compare the excerpts and advice for each language. Make sure missing guides and invalid replies leave forecasts unchanged. Install instructions are in START-HERE.txt.
 
 ## Windows release checks still required
+
+Test upgrades from disposable v1.2 and v1.3 Beta 3 profiles, recover a saved copy, and compare balances. Verify an obstructed slot and a recorded break across relaunch. Preview a bug report and check the clipboard for private data. Exercise both update switches offline and against public release and guide endpoints when available.
 
 On Windows 10/11 x64, launch the EXE under a regular user account. Confirm dashboard startup and tray reopening. Verify restore and persistence after a full exit. Try F8 with the game focused, duplicate scans and a non-game foreground window. Check the game at different resolutions. Verify price timestamps with a connection and warnings offline. Use a private test destination for optional Discord delivery. Check the report before enabling automatic sends. In Strategies → Community confirm each response under Source status, switch schedules, restart, and confirm the saved interval and last matches. Check one unattended tray cycle and offline recovery with a real network connection. The included binary is unsigned.
 
