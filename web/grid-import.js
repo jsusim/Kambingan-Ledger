@@ -9,30 +9,17 @@ const GridImport=(()=>{
  function names(n){
   return [...new Set([...data.s.frames.filter(f=>f.grid===n).map(f=>f.tab),...(device.gridTabs||[]).filter(t=>t.n===n).map(t=>t.tab)])]
  }
- // Keep a compact signature of the tab strip on this device only. The whole
- // strip is a hint, never a price. Unknown or ambiguous headers require review.
- // A short selected tab can change just a few columns. Compare local
- // colour shifts too so the rest of the strip cannot mask that difference.
- function headerDistance(a,b){
-  const d=Digits.distance(a,b)
-  if(d>=8||a.length!==112*5*3)return d
-  let peak=0
-  for(let i=0;i<110;i+=2)for(let c=0;c<3;c++){
-   let sum=0
-   for(let row=0;row<5;row++)for(let dx=0;dx<4;dx++){
-    const k=(row*112+i+dx)*3+c
-    sum+=a[k]-b[k]
-   }
-   peak=Math.max(peak,Math.abs(sum)/20)
-  }
-  return Math.max(d,peak*.65)
- }
- function suggest(n,sig){
-  const found=(device.gridTabs||[]).filter(t=>sig&&t.n===n)
-   .map(t=>({tab:t.tab,d:headerDistance(t.sig,sig)})).sort((a,b)=>a.d-b.d)
-  if(found[0]?.d<4.5&&(!found[1]||found[1].d>found[0].d+3))return {tab:found[0].tab,matched:true}
-  const choices=names(n)
-  return {tab:choices.length===1?choices[0]:choices.length?'':kind(n)+' 1',matched:false}
+ // Match only the selected button. Legacy whole strips may suggest a name,
+ // but never authorize an unattended scan. Keep collisions until resolved.
+ function suggest(n,sig,key){
+  const known=(device.gridTabs||[]).filter(t=>t.n===n&&validLabel(t.tab))
+  const close=known.map(t=>({tab:t.tab,d:SmartTab.distance(key,t.key)}))
+   .filter(t=>t.d<=1.3).sort((a,b)=>a.d-b.d)
+  if(close.length>1)return {tab:'',matched:false,ambiguous:true}
+  if(close.length&&close[0].d<=1)return {tab:close[0].tab,matched:true}
+  const legacy=sig?known.filter(t=>!t.key&&Array.isArray(t.sig)&&Digits.distance(sig,t.sig)<1):[]
+  if(!close.length&&legacy.length===1)return {tab:legacy[0].tab,matched:false}
+  return {tab:names(n).length?'':kind(n)+' 1',matched:false}
  }
  function validTab(tab,n){
   if(!validLabel(tab))return 'Enter a name for this stash tab.'
@@ -73,9 +60,10 @@ const GridImport=(()=>{
   if(!box)return null
   const {x,y,n,step}=box,len=n*step,head=len*28/630
   const hasHeader=y>=head&&x>=-1&&x+len<=pic.width+1
-  const sig=hasHeader?sample(pic,x,y-head,len,head,112,5):null
-  const grid={n,cells:[],sig:sig&&Digits.distinctive(sig)?sig:null}
-  Object.assign(grid,suggest(n,grid.sig))
+  const key=hasHeader?SmartTab.extract(pic,box):null
+  const legacy=(device.gridTabs||[]).some(t=>t.n===n&&!t.key&&t.sig)
+  const sig=legacy&&hasHeader?sample(pic,x,y-head,len,head,112,5):null
+  const grid={n,cells:[],key,...suggest(n,sig,key)}
   if(source){
    const crop=(sx,sy,w,h,pw,ph)=>{
     const out=createCanvas(pw,ph)
@@ -154,9 +142,10 @@ const GridImport=(()=>{
   return ''
  }
  function remember(grid,tab){
-  if(grid.sig){
-   const kept=(device.gridTabs||[]).filter(t=>norm(t.tab)!==norm(tab)&&(t.n!==grid.n||headerDistance(t.sig,grid.sig)>4.5))
-   device.gridTabs=[...kept,{tab,n:grid.n,sig:grid.sig}].slice(-100)
+  if(grid.key||grid.sig){
+   const kept=(device.gridTabs||[]).filter(t=>norm(t.tab)!==norm(tab))
+   const entry=grid.key?{tab,n:grid.n,key:grid.key}:{tab,n:grid.n,sig:grid.sig}
+   device.gridTabs=[...kept,entry].slice(-100)
   }
   if(grid.learn){
    const entries=(device.gridIcons||[]).slice()
@@ -173,7 +162,7 @@ const GridImport=(()=>{
  function accept(grid,job){
   const {t,via,approx}=job,tab=grid.tab
   const result=compute(grid)
-  const reason=validTab(tab,grid.n)||assessGrid(grid,t,tab,result)||(!grid.matched?'Confirm the name of this '+kind(grid.n).toLowerCase()+' tab.':'')
+  const reason=(grid.ambiguous?'Several saved tabs look alike. Choose the correct tab name.':'')||validTab(tab,grid.n)||assessGrid(grid,t,tab,result)||(!grid.matched?'Confirm the name of this '+kind(grid.n).toLowerCase()+' tab.':'')
   if(grid.matched&&!result.error&&via==='Companion'&&Companion.duplicate(data.s,tab,result.q,t))return 'duplicate'
   if(!reason&&!pending.some(p=>norm(p.tab)===norm(tab))){
    lastScan=tab+' · '+result.kinds+' item types read in a '+grid.n+' × '+grid.n+' grid.'
@@ -202,7 +191,7 @@ const GridImport=(()=>{
      <div class="giCaption">${old?'Saved item totals':`${occupied} occupied · ${n*n-occupied} empty cells`}</div>
      <label>Tab name<input id="giTab" list="giTabs" maxlength="100" autocomplete="off" value="${esc(g.tab)}" placeholder="Name this tab"></label>
      <datalist id="giTabs">${labelList.map(a=>`<option value="${esc(a)}"></option>`).join('')}</datalist>
-     <small>${g.matched?'Matched the tab strip on this device. Check the name.':'Use a different name for each tab. Reuse it when you scan again.'}</small>
+     <small>${old?'Use the original name to keep the balance linked.':g.matched?'Selected tab recognized. Check its name.':g.ambiguous?'Several tabs look alike. Choose the correct name or give them distinct labels in game.':g.key?'Confirm a unique name. Ledger remembers this selected label on this device.':'Check the name manually. Keep the selected label and the top edge of the grid visible for recognition.'}</small>
      ${batch?'':timeBox(item.t)}
      ${!old?`<label class="inline giChoice"><input type="checkbox" id="giLearn"${g.learn?' checked':''}> Remember corrected icons on this device</label>`:''}
     </div>
@@ -337,15 +326,22 @@ const GridImport=(()=>{
   reviewGrid({tab:f.tab,t:f.t,old:f,via:f.via,approx:f.approx,grid:{n:f.grid,tab:f.tab,partial:!f.complete,cells}})
  }
  function panel(){
-  return `<div class="panel giPanel"><div class="row"><h2>Normal &amp; quad tabs</h2><span class="tag">Automatic grid detection</span></div>
+  return `<div class="panel giPanel"><div class="row"><h2>Normal &amp; quad tabs</h2><span class="tag">Smart recognition</span></div>
    <div class="giSizes">${[12,24].map(n=>`<div><span class="giGlyph" style="--s:${100/n}%"></span><div><b>${kind(n)} · ${n} × ${n}</b><small>${n*n} cells</small></div></div>`).join('')}</div>
-   <p>Import the full grid with its tab name visible. Save a name for each tab, then reuse it. Sorting or splitting a stack won’t change its value.</p>
+   <p>Capture the whole grid with its selected label visible. Confirm a unique name once. Ledger can recognize that label even after you scroll the tab row. Review any unclear match.</p>
    <p class="small">${GridIcons.names.length} built-in item matches. Review unfamiliar icons and small numbers. Gear rolls and tab selling prices are excluded. Skipping cells keeps unseen balances unchanged.</p>
    <div class="hl"><button data-action="import" class="primary">Scan a tab</button><button data-action="batch">Scan several</button></div>
-   ${(device.gridTabs||[]).length||device.gridIcons?.length?`<div class="row sep"><small>${device.gridTabs?.length||0} tab strips · ${device.gridIcons?.length||0} custom icons on this device</small><button class="link" data-action="forgetGrids">Forget matches</button></div>`:''}</div>`
+   ${device.gridTabs?.length?`<details class="sep"><summary>Manage saved labels (${device.gridTabs.length})</summary>${device.gridTabs.map(t=>`<div class="strip"><div><b>${esc(t.tab)}</b><small>${kind(t.n)} · ${t.key?'Selected label':'Confirm on next scan'}</small></div><button class="link" data-action="forgetGrids" data-match-name="${esc(t.tab)}">Forget</button></div>`).join('')}</details>`:''}
+   ${(device.gridTabs||[]).length||device.gridIcons?.length?`<div class="row sep"><small>${device.gridTabs?.length||0} saved labels · ${device.gridIcons?.length||0} custom icons on this device</small><button class="link" data-action="forgetGrids">Forget matches</button></div>`:''}</div>`
  }
- function forget(){
-  if(confirm('Forget the tab strips and custom item matches on this device? Saved balances will stay in your ledger.')){
+ function forget(name){
+  if(name!=null){
+   if(confirm('Forget the saved label for '+name+'? Saved balances will stay in your ledger.')){
+    device.gridTabs=(device.gridTabs||[]).filter(t=>t.tab!==name);persist();render()
+   }
+   return
+  }
+  if(confirm('Forget all tab labels and custom item matches on this device? Saved balances will stay in your ledger.')){
    delete device.gridTabs;delete device.gridIcons;persist();render()
   }
  }

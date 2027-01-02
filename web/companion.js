@@ -15,6 +15,7 @@ const Companion=(()=>{
  function open(){
   show('F8 stash capture',`<div class="row"><b>${esc(badge())}</b> <span class="tag">Windows · x64</span></div>
    <p>Bring Path of Exile 2 to the front in windowed or borderless mode. Open the stash, move the pointer off items and press <kbd>F8</kbd> once per tab. Repeat after farming.</p>
+   <p>Keep the selected label and full grid visible. Confirm a unique name for each normal and quad tab. F8 can also use a custom marker saved in Stash tabs. Check resized layouts before saving.</p>
    <p>Leave this window open or minimized. Close dialogs for scans to process. Check Timeline if a scan needs review. Repeated identical captures within 15 seconds are skipped.</p>
    <p>Capture includes the visible game area, including any overlapping windows. The app keeps up to eight captures in memory. Only quantities, item names and session details go into your ledger.</p>
    <p>Use the crystal in the Windows notification area to pause F8, reopen Ledger or exit. If F8 is unavailable, quit the previous companion and choose the tray option to enable F8.</p>
@@ -28,17 +29,16 @@ const Companion=(()=>{
  async function processShot(s){
   const response=await desktopRequest('/capture?id='+s.id)
   if(!response.ok)throw Error()
-  const canvas=await decode(await response.blob()),pic=pixels(canvas,[0,0,canvas.width,canvas.height])
-  const found=FixedTabs.scan(pic)||CurrencyScanner.scan(pic)
+  const canvas=await decode(await response.blob())
   const job={t:s.timestamp,via:'Companion'}
   if(demo||$('modal').open||pending.length||jobs.length)return
-  let outcome,tab
-  if(found&&!found.detail){
-   tab=found.tab||'Currency'
+  const found=identifyStash(canvas)
+  let outcome
+  if(found?.grid)outcome=GridImport.accept(found.grid,job)
+  else if(found?.custom)outcome=acceptCustom(found,job)
+  else if(found&&!found.detail){
+   const tab=found.tab||'Currency'
    outcome=duplicate(data.s,tab,found.q,job.t)?'duplicate':acceptCurrency(found,job)
-  }else{
-   const grid=GridImport.scan(pic,canvas)
-   if(grid){tab=grid.tab;outcome=GridImport.accept(grid,job)}
   }
   held=s.id
   if(outcome==='duplicate'){note='Duplicate scan skipped. Wait 15 seconds to add an unchanged checkpoint.'}

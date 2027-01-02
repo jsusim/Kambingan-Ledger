@@ -187,7 +187,7 @@ function tabsPage(r){
  <p class="small"><b>Fragments</b> · Select the Fragments subtab in game. Keep all 20 slots visible. Tablets and Trials are separate layouts.</p>
  <p class="small">Both flexible Currency rows recognise ${CurrencyScanner.looseNames.map(esc).join(', ')} by icon. Keep both rows visible to total stacks across slots. Unidentified items are excluded.</p>
  <div class="btnrow"><button class="primary" data-action="import">Import screenshots</button></div>
- <h3 class="sep">Other tab layouts</h3><p>Optional layouts for other fixed-slot tabs are saved on this device.</p>
+ <h3 class="sep">Other tab layouts</h3><p>Save a unique marker for other fixed-slot tabs. F8 and imports can reuse it on this device. Check the counts if the image size changes.</p>
  ${device.tabs.map((x,i)=>`<div class="strip"><div><b>${esc(x.name)}</b><div class="small">${x.w} × ${x.h} · ${x.slots.length} slots</div><small>${x.slots.map(o=>esc(o.name)).join(', ')}</small></div><div class="hl"><button class="link" data-redraw="${i}">Remap</button><button class="link warn" data-remove="${i}">Forget</button></div></div>`).join('')||'<div class="soft padtop">No custom layouts saved.</div>'}
  <div class="btnrow"><button data-action="layout" class="primary">Add custom layout</button></div></div>
  <div>${GridImport.panel()}<div class="panel"><h2>Tracked tabs this session</h2>${[...r.counts].map(([tab,n])=>{const rows=r.rows.filter(x=>x.tab===tab);return `<div class="strip"><div>${esc(tab)}<small> · ${n} shots</small><div class="small">${fmt(rows.reduce((a,x)=>a+x.last*(x.div||0),0))} div · ${rows.filter(i=>i.last).length} stacks</div></div><b>${n>1?sign(rows.reduce((a,x)=>a+(x.value||0),0))+' div':'Baseline'}</b></div>`}).join('')||'<p>Your first screenshot starts a balance for each visible stack.</p>'}
@@ -509,10 +509,37 @@ async function decode(file){
  }finally{img.close()}
 }
 const pixels=(c,r)=>c.getContext('2d').getImageData(...r)
-function match(c){
- const options=device.tabs.filter(tab=>tab.w===c.width&&tab.h===c.height).map(tab=>({tab,d:Digits.distance(tab.marker.sig,Digits.signature(pixels(c,tab.marker.r)))})).sort((a,b)=>a.d-b.d)
- if(options[0]?.d<=13&&(!options[1]||options[1].d-options[0].d>=6))return options[0].tab
- return null
+function match(c){return CustomMatch.find(c,device.tabs,pixels)}
+// Use identical routing for F8, folders, paste, single and batch uploads.
+// A saved marker alone must never override a positively identified grid.
+function identifyStash(c){
+ const pic=pixels(c,[0,0,c.width,c.height])
+ const fixed=FixedTabs.scan(pic)||CurrencyScanner.scan(pic)
+ if(fixed)return fixed
+ const grid=GridImport.scan(pic,c)
+ if(grid)return {grid}
+ const custom=match(c)
+ return custom?{custom,canvas:c}:null
+}
+function acceptCustom({custom:tab,canvas:c},job){
+ const prev=ordered(data.s).filter(x=>x.tab===tab.name&&x.t<=job.t).at(-1)
+ if(prev?.t===job.t||pending.some(p=>p.tab===tab.name&&p.t===job.t)){
+  if(job.via==='Import')toast('Already counted this file.')
+  return 'duplicate'
+ }
+ const rows=tab.slots.map(x=>scanSlot(c,x.name,x.r,x.ref))
+ const q=Object.fromEntries(rows.map(x=>[x.name,+x.value]))
+ let reason=tab.scaled?'The image size changed. Check the layout and counts.':assess(prev,rows,market.rates,data.pins)
+ if(!reason&&pending.some(p=>p.tab===tab.name))reason='Check the previous screenshot first'
+ if(!reason&&prev&&job.t-prev.t>4*3600000)reason='Long break since last screenshot'
+ if(!reason){
+  if(job.via==='Companion'&&Companion.duplicate(data.s,tab.name,q,job.t))return 'duplicate'
+  return commitShot(tab.name,job.t,q,job.via,null,!!job.approx)?'saved':'duplicate'
+ }
+ const item={tab:tab.name,t:job.t,rows,reason,via:job.via,approx:job.approx}
+ pending.push(item)
+ if(job.via==='Import')review(item)
+ return 'review'
 }
 function scanSlot(c,name,r,ref){
  const d=pixels(c,r),[x,y,w,h]=r,m=createCanvas(w,h)
@@ -569,7 +596,7 @@ function mapLayout(c,job){
   if(marking){
    if(r[2]*r[3]>400000||r[2]<16||r[3]<10)return alert('Draw a smaller marker around one detailed fixed icon or selected tab name, at least 16 by 10 pixels.')
    let sig=Digits.signature(pixels(c,r))
-   if(!Digits.distinctive(sig))return alert('This marker is too plain. Try a more detailed part of this tab.')
+   if(!CustomMatch.detailed(sig))return alert('This marker is too plain. Try a more detailed part of this tab.')
    marker={sig,r};marking=false
   }else{
    let n=$('item').value.trim(),k=slug(n)
@@ -713,26 +740,12 @@ async function pump(){
   let c=await decode(job.file)
   if($('modal').open){jobs.unshift(job);return}
   if(job.mode==='layout'){mapLayout(c,job);return}
-  const pic=pixels(c,[0,0,c.width,c.height])
-  const found=FixedTabs.scan(pic)||CurrencyScanner.scan(pic)
+  const found=identifyStash(c)
+  if(found?.grid){GridImport.accept(found.grid,job);return}
+  if(found?.custom){acceptCustom(found,job);return}
   if(found){acceptCurrency(found,job);return}
-  let tab=match(c)
-  if(!tab){
-   const grid=GridImport.scan(pic,c)
-   if(grid){GridImport.accept(grid,job);return}
-   skipped++
-   if(job.via==='Import')toast('No match. Include the full stash grid and keep tooltips clear.')
-   return
-  }
-  let prev=ordered(data.s).filter(x=>x.tab===tab.name&&x.t<=job.t).at(-1)
-  if(prev?.t===job.t||pending.some(p=>p.tab===tab.name&&p.t===job.t)){toast('Already counted this file.');return}
-  let rows=tab.slots.map(x=>scanSlot(c,x.name,x.r,x.ref)),reason=assess(prev,rows,market.rates,data.pins)
-  if(!reason&&pending.some(p=>p.tab===tab.name))reason='Check the previous screenshot first'
-  if(!reason&&prev&&job.t-prev.t>4*3600000)reason='Long break since last screenshot'
-  if(!reason){commitShot(tab.name,job.t,Object.fromEntries(rows.map(x=>[x.name,+x.value])),job.via);return}
-  let item={tab:tab.name,t:job.t,rows,reason,via:job.via}
-  pending.push(item)
-  if(job.via==='Import')review(item)
+  skipped++
+  if(job.via==='Import')toast('No match. Include the full stash grid and keep tooltips clear.')
  }catch(e){skipped++;if(job.via==='Import')toast('Could not process this file. Use a full-resolution PNG.')}
  finally{running=false;render();if(jobs.length&&!$('modal').open)setTimeout(pump,25)}
 }
@@ -749,7 +762,7 @@ function help(){
  show('Using the desktop ledger',`<div id="helptext"><h3>On this PC</h3>
  <p>Choose History → Restore history to import a Kambingan JSON file. Back up history saves a separate copy of your current and archived runs. Keep this private. Restore history also lists automatic copies saved before upgrades and history replacements.</p>
  <p>Open a stash tab in windowed or borderless PoE 2. Move the cursor away from items and press <kbd>F8</kbd> once for each tab. Keep the ledger open, with dialogs closed. The tray icon lets you pause F8, reopen the window or exit.</p>
- <p>Capture includes anything visible over the game. Screenshots stay in memory while the app reads them. For a custom layout, import a screenshot or paste one with Ctrl + V.</p>
+ <p>Capture includes anything visible over the game. Screenshots stay in memory while the app reads them. To teach a custom layout, import a screenshot or paste one with Ctrl + V. After setup, F8 can recognize the saved marker. Confirm counts if the image size changes.</p>
  <h3>Timing and profit</h3><p>The clock runs from the first to the latest screenshot, including breaks. Use Pause timer and Resume timer to also see the active rate after another scan. Files use their last modified time. Pasted screenshots use paste time. Use Timeline to correct a timestamp or count. Use Finish session before a break. There is no running timer between shots.</p>
  <p>Each item starts at its first visible count, even if added midway. Recheck all tabs at the start and end. Unseen slots keep their last known count. Each net quantity change is valued once at its latest quote. Check highlighted changes and thin markets in the item table. Missing prices are excluded. A short interval can exaggerate the hourly rate.</p>
  <p>Net profit equals stash change plus adjustments minus outside costs. Moving currency to an untracked tab or trading it for an untracked item can look like a loss. Record outside expenses only once. The latest interval covers the tabs in the latest checkpoint before outside costs.</p>
@@ -796,7 +809,7 @@ document.addEventListener('click',e=>{
  case 'batch':Batch.open();break
  case 'import':pick();break
  case 'layout':pick('layout');break
- case 'forgetGrids':GridImport.forget();break
+ case 'forgetGrids':GridImport.forget(d.matchName);break
  case 'guide':Guide.open();break
  case 'help':help();break
  case 'review':review(pending[0]);break
