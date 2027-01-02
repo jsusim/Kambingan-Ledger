@@ -99,7 +99,7 @@ async function parse(raw){
 const labels={level:'Level',className:'Class',skill:'Skill',move:'Move speed',life:'Life',es:'Energy shield',fire:'Fire res',cold:'Cold res',lightning:'Lightning res',chaos:'Chaos res',crit:'Crit chance',ehp:'Effective HP',dps:'DPS'}
 function evaluate(cfg={}){
  let s=cfg.stats||{},exp=cfg.pace||'auto',damage=cfg.boss||'auto',safe=cfg.safety||'auto'
- let values={mainland:3,rares:10,boxes:8,abyss:7,breach:6,lineage:5,hideouts:4,castle:3}
+ let values={'abyss-cleansed':2,'abyss-mirrors':2,mainland:3,rares:10,boxes:8,abyss:7,breach:6,lineage:5,hideouts:4,castle:3}
  let flags=[],reasons=[],avoid=[]
  let pace=exp!=='auto'?exp:s.move>=45?'fast':s.move!=null&&s.move<20?'slow':'auto'
  let boss=damage!=='auto'?damage:s.dps>=1000000?'fast':'auto'
@@ -123,7 +123,7 @@ function evaluate(cfg={}){
   values.lineage-=12;values.castle-=12;values.boxes+=4;values.abyss+=2
   reasons.push('Long boss fights favour pack and box rewards.')
  }
- if(safe==='strong'){values.abyss+=7;reasons.push('Reliable sustain favours repeated Abyss encounters.')}
+ if(safe==='strong'){values['abyss-cleansed']+=5;values['abyss-mirrors']+=pace==='fast'?7:3;values.abyss+=7;reasons.push('Reliable sustain favours repeated Abyss encounters.')}
  if(danger){
   values.hideouts+=25;values.lineage-=19;values.castle-=19;values.rares-=4;values.abyss-=7
   reasons.push('Try white T15s for travel once you can finish them reliably.')

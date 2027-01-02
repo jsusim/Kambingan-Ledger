@@ -13,7 +13,7 @@ const SetupTable=(()=>{
  const buys={
   'abyss-fog':['omenSet','clearSkies'],'no-fog':['omenSet'],unstable:['besieged','unstableSet'],
   'shrine-travel':['shrineOverseer','shrineIrradiated'],stronghold:['shrineOverseer','shrineIrradiated'],
-  tower:['project'],swords:['warIrradiated'],story:['warIrradiated'],buried:['boxSet'],
+  citadels:['scouting','citadelExtra'],tower:['project'],swords:['warIrradiated'],story:['warIrradiated'],buried:['boxSet'],
   jade:['forest','bossSet'],reservoir:['forest','bossSet'],vault:['forest','bossSet'],
   mansion:['forest','bossSet'],revisit:['visions','forest','bossSet']
  }
@@ -48,6 +48,7 @@ const SetupTable=(()=>{
    if(item.name)mods.push(['roll',name,unique[k]])
    for(const f of item.rolls)mods.push(['roll',f.affix,(f.min===f.range?f.min:f.min+'+')+' '+f.label])
   }
+  if(r.id==='grand-chests')mods.push(['small','','Optional travel maps only'],['roll','','One Expedition and one Abyss Tablet on ordinary connectors. Leave island slots empty.'])
   if(r.id==='city-mixed')mods.push(['roll','Per Exiled tablet','Also target one of rare count, monster rarity, effectiveness, item rarity or a random map modifier.'])
   if(r.id==='mainland'){
    slots.push('Travel · No tablets','Tower · Optional The Grand Project · 1/1')
@@ -56,7 +57,7 @@ const SetupTable=(()=>{
   if(r.id==='castle')slots.unshift('Battle slots empty. Optional tablet for resupply only.')
   if(r.id==='hideouts')slots.unshift('No tablet required on basic marked maps.')
   if(r.id==='lineage')slots.push('Check Forest Mastery and biome first.')
-  return {id:r.id,plan:true,name:r.title||r.name,group:r.tab==='city'?'200% Deli City':r.tab==='nuke'?'Nuke zone':'Standard',
+  return {id:r.id,plan:true,name:r.title||r.name,group:r.tab==='catalysts'?'City Breach':r.tab==='grand'?'Grand Expedition':r.tab==='city'?'200% Deli City':r.tab==='nuke'?'Nuke zone':'Standard',
     goal:notes.goal,slots,mods,stone:r.stone,targets:notes.targets,master:r.master,focus:r.nodes[0],
     picks:r.nodes.join(' · '),actions:r.kit,refs:[...new Set([...r.refs,'masters','stones','tablets'])].map(k=>GUIDE_LINKS[k]),
     tags:[r.name,r.style,r.rolls,r.avoid,r.tip,...r.steps,...r.atlas||[],...Object.values(notes)].join(' ')}
@@ -66,9 +67,10 @@ const SetupTable=(()=>{
   `<div class="stMod">${name?'<b>'+esc(name)+'</b> · ':''}${esc(line)}</div>`).join('')
  const pill=s=>`<span class="stSlot">${esc(s)}</span>`
  const tradeList=r=>{
-  const keys=r.id==='mainland'?['project']:r.plan?byId(r.id).slots.map(x=>x[1]):buys[r.id]||[]
+  const keys=r.id==='mainland'?['project']:r.plan?[...byId(r.id).slots.map(x=>x[1]),...(r.id==='grand-chests'?['connectorDig','connectorAbyss']:[])]:buys[r.id]||[]
   if(!keys.length)return ''
   let check=''
+  if(r.id==='grand-chests')check='Expedition and Abyss Tablets are optional on ordinary travel maps only.'
   if(keys.includes('forest'))check='Check the Forest line before buying Mastered Domain.'
   if(keys.includes('shrineOverseer'))check='Check +2 Shrines on each Overseer and +1 on Irradiated manually. The filters cover rare count and effectiveness.'
   if(keys.includes('warIrradiated'))check='Check +2–3 Rare Chests and +1 Shrine manually. Filters cover item rarity and waystones.'
@@ -114,6 +116,7 @@ const SetupTable=(()=>{
    <p>${esc(n.prep)}</p>
    <p class="small">${review.source} route notes · Revision ${review.revision} · ${esc(review.date)}${review.blocked?' · Check game patch before using these notes.':''}</p>
    <div class="stBriefActions"><button data-provisions="${r.id}">Plan supplies</button><button class="link" data-basics="slots">Waystone &amp; tablet crafting</button></div>
+   ${r.id==='abyss'?'<div class="stRelated"><span class="stSmall">Compare Abyss variants</span><button data-plan="abyss-cleansed">Cleansed · Fracturing Orbs</button><button data-plan="abyss-mirrors">Ordinary fog · Fracturing Mirrors</button></div>':r.id==='breach'?'<div class="stRelated"><button data-plan="city-catalysts">City Breach · Catalysts</button><button data-plan="city-catalysts-budget">Budget Catalysts</button></div>':''}
    ${rows.length?`<div class="stRelated"><div class="stSmall">${r.id==='lineage'?'Lineage boss setups':'Related mainland encounters'} · separate from the estimate</div>
    ${rows.map(x=>`<button data-encounter="${x.id}">${esc(x.name)}</button>`).join('')}</div>`:''}
    </section>`
@@ -132,7 +135,7 @@ const SetupTable=(()=>{
   const optionalNote=r.id==='castle'?'Count resupply maps separately. Multiply the optional tablet by travel maps only. Use the army panel for actual supply costs.':
     r.id==='hideouts'?'Count each marked or travel map separately. Optional sustain tablets are for eligible travel maps only.':
     r.id==='lineage'?'Budget two tablets for a 3–5 mod stone. Replace one Overseer with Mastered Domain when needed. Use the full set only on a six-mod map with three slots.':
-    r.id==='grand-mirror'?'These are outer setup maps only. Stop when the bank hits 200%.':r.tab?'Count Grand Mirror setup maps separately when using fog. Open its guide to pack outer maps.':''
+    r.tab==='catalysts'?'Count payout Cities only. Add the travel stones and time between Cities separately.':r.tab==='grand'?'The batch counts islands. Add crossings and paid reveals separately. The timed chain used 22 crossings and 10 books for 45 islands.':r.id==='grand-mirror'?'These are outer setup maps only. Stop when the bank hits 200%.':r.tab?'Count Grand Mirror setup maps separately when using fog. Open its guide to pack outer maps.':''
   return `<ul class="stStock"><li><b>${maps}× eligible waystone${maps===1?'':'s'}</b><br>${esc(r.stone)}${wayLinks(r.id,true)}</li>${lines.join('')}</ul>
    <p>${esc(r.kit)}</p>${optionalNote?'<p class="stInfo">'+esc(optionalNote)+'</p>':''}
    <p class="small">Pack whole tablets for each slot, starting at full uses. Optional rows assume use on every eligible map. Allow extra stones for failed rolls. This list leaves your cost settings unchanged.</p>`
@@ -196,7 +199,7 @@ const SetupTable=(()=>{
   const rows=matches(group,query)
   return `<div class="stPage">
    <div class="stIntro"><div><div class="eyebrow">Conquerors of Wraeclast · 1.0.1</div><h2>Tablet &amp; waystone setups</h2>
-   <p>Compare 15 guides, including Grand Mirror prep, and 23 mainland encounters. Gold names identify modifiers. Targets apply to each tablet before Atlas effects.</p></div>
+   <p>Compare 22 guides, including Grand Mirror prep, and 23 mainland encounters. Gold names identify modifiers. Targets apply to each tablet before Atlas effects.</p></div>
    <div class="stTools"><button data-basics="slots">Waystones &amp; crafting</button><button data-basics="masters">Masters &amp; Lineage</button><button data-basics="reserve">20-map supplies</button></div></div>
    <div class="stSearch"><input id="stQuery" aria-label="Search setups" placeholder="Search encounters, modifiers, drops or passives" type="search" value="${esc(query)}">
     <label>Group<select id="stGroup">${groups().map(g=>`<option${group===g?' selected':''}>${esc(g)}</option>`).join('')}</select></label>
