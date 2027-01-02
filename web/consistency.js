@@ -90,7 +90,7 @@ const Consistency=(()=>{
    <details class="panel riskMethod"><summary>How to read consistency and confidence</summary>
     <p>Shares use priced positive farm loot before the jackpot cutoff, after your exclusions. Costs, setup loot, losses and adjustments are outside the denominator. A rare item here is worth at least 1 Div per unit and averages at most one unit per two maps. Raw Divines and grouped sales are outside this category. An item can be both rare and a jackpot.</p>
     <p>Consistency is a reliance rating. Higher means below 25% of income from these rare items, moderate means 25% to under 50%, and low means 50% or more. This measures dependence on rare items, not observed variance.</p>
-    <p>Confidence is limited for fewer than 20 primary maps, estimated drops, partial prices or uncertain quotes. At 20 complete maps it becomes moderate and at 100 it becomes stronger. These labels are rules of thumb. Cutoffs apply to Strategies and Analytics. Session reports and CSV exports retain 25 Div.</p></details>
+    <p>Confidence is limited for fewer than 20 primary maps, estimated drops, partial prices or uncertain quotes. At 20 complete maps it becomes moderate and at 100 it becomes stronger. These labels are rules of thumb. Cutoffs apply to Strategies and Analytics. Session reports, Discord and CSV exports always use ${JACKPOT_DIV} Div per item.</p></details>
    </div>`
  }
  function change(t){

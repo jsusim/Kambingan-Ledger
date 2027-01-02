@@ -12,11 +12,18 @@ const STRATEGY_NAMES=Object.freeze({
  mainland:'Mainland Atlas rush',
  hideouts:'Player hideouts',
  castle:'Castle battles',
+ 'abyss-mirrors':'Abyss - Fracturing Mirrors',
+ 'abyss-cleansed':'Cleansed Abyss - Fracturing Orbs',
+ 'city-catalysts':'City Breach - Catalyst farm',
+ 'city-catalysts-budget':'City Breach - Budget catalysts',
  'grand-mirror':'Grand Mirror - Fog setup',
+ 'grand-chain':'Grand Expedition - Runic chains',
+ 'grand-chests':'Grand Expedition - Currency chests',
  'city-expedition':'200% Deli City - Expedition',
  'city-abyss':'200% Deli City - Abyss',
  'city-mixed':'200% Deli City - Mixed rares',
  'nuke-breach':'Nuke zone - Breach',
+ 'nuke-breach-juiced':'Nuke zone - Breach triple rolls',
  'nuke-expedition':'Nuke zone - Expedition',
  'nuke-abyss':'Nuke zone - Abyss'
 })
@@ -278,7 +285,7 @@ function snapshots(s,rates,pin){
 }
 
 // A jackpot depends on the unit price. Net transfers before removing positive gains.
-const JACKPOT_DIV=25
+const JACKPOT_DIV=5
 const baseCurrency=new Set('orb-of-transmutation orb-of-augmentation regal-orb exalted-orb chaos-orb orb-of-alchemy vaal-orb orb-of-annulment orb-of-chance fracturing-orb jewellers-orb artificers-orb arcanists-etcher armourers-scrap blacksmiths-whetstone glassblowers-bauble gemcutters-prism scroll-of-wisdom transmutation-shard regal-shard chance-shard artificers-shard'.split(' '))
 function profitBreakdown(s,r,threshold=JACKPOT_DIV){
  const totals={raw:0,currency:0,materials:0,jackpots:0,jackpotGains:0,increases:0,decreases:0}
