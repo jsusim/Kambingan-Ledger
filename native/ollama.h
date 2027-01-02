@@ -18,7 +18,7 @@ static void aiRequest(uintptr_t c,char *post,DWORD size){
     char *buf=0;
     HANDLE conn=0,req=0;
     /* NO_PROXY, even when the Windows proxy settings use a PAC script. */
-    HANDLE session=WinHttpOpen(L"KambinganLedgerDesktop/1.3",1,0,0,0);
+    HANDLE session=WinHttpOpen(L"KambinganLedgerDesktop/1.4",1,0,0,0);
     if(!session||!WinHttpSetTimeouts(session,1000,2000,3000,budget))goto finish;
     conn=WinHttpConnect(session,L"127.0.0.1",11434,0);
     if(!conn)goto unavailable;

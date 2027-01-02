@@ -30,6 +30,10 @@ static void route(uintptr_t c,const char *method,const char *path,char *body,siz
  }else if(klEqual(method,"POST")){
   if(klEqual(path,"/community"))return communityPost(c,body,n);
   if(klPrefix(path,"/backup?rev="))return klResult(c,klBeforeRestore(klNumber(path+12)));
+  if(klEqual(path,"/updates/notice")){
+   if(n!=1||body[0]!='1')return klResult(c,400);
+   return klResult(c,hkTray.window&&PostMessageW(hkTray.window,hkUpdate,0,0)?200:503);
+  }
   if(klEqual(path,"/ack"))return hotRoute(c,path,body);
   if(klEqual(path,"/hook"))return klSetHook(c,body,n);
   if(klEqual(path,"/once")||klEqual(path,"/post"))return klSend(c,klEqual(path,"/once"),body,n);

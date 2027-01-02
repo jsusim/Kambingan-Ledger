@@ -88,7 +88,7 @@ static int klBeforeRestore(int expected){
 /* Increase for each desktop release. v1.2 and earlier have user_version 0.
    Commit the independent archive first. A crash before the marker commits
    simply retries the same idempotent snapshot on the next launch. */
-#define KL_STORAGE_RELEASE 10303
+#define KL_STORAGE_RELEASE 10400
 static int klMarkUpgrade(int version){
  void *st=0;int prior=-1,ok=0;
  if(!klSql("BEGIN IMMEDIATE"))return 0;
