@@ -1,4 +1,40 @@
 const STONE_PRESETS={
+ "catalystCity": {
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3VQ0WrDMAz8Fz2bwh7Khn-lFKPG8jAktpHkrSH434edUZKHPumETqc7bSCKWgXsBrlozAksCE2V8TETNAMhzko8CLoWcof-ACdU-s68nnQWLJdfXEVzGlKMHPVMYWSC1prp5DfafaKReOCYwH5cO_3Zwb4aZXrnKzPXouRPV5XruNrMiC9gb3s6sIDJwyH1bYPowUIRqj5f9uJSXR7ELgeHIcSnW7IXMPCDc6WXzc9_l1_NgI_SH-rBBpyF2r3d2x9uttEAfAEAAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WNwQrDQAhE_8VzKPTQy_5MkWKLkOjWdUmW4L8Xc0oOndMbZhx3aI7eG5QdtDqrQAGUATHBm2cnOyIflZ4nf8IXOn3UxmVhwXpbcTRXoZwyNPZrRVS68LcTRMSUF38eZOJMdjALlPsj61tCpH4ZPzryxAAAAA",
+  "tier": "T15",
+  "summary": "T15 · rare · corrupted · 7–8 mods"
+ },
+ "mirrorPits": {
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WQwYrDMAxE_2XOobCUXYp_pRSjxnIRxHaQ7d2G4H9fnJaSHnrSyHoaMV6RC5WaYVakuUiKMMg8VqXrxGgDvEyFdQPKMrPd9Ts5UuFb0uXNJ9B8-KMllxQ3KyWV8o4oKaO1NnT4g3efFGHdtESYr--O37t4Lga6yWhDivm11MHj6TkX0f3jdrAHzzDnRy4YUHTY5T2vEAeDOXN16fAoNtZwZbXJW_Je7jYklzHgl6bKrxM_bYCT3L_QwXiaMrdLu7R_rmqe2W4BAAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WNwQrDQAhE_8VzKPTQy_5MkWKLkOjWdUmW4L8Xc0oOndMbZhx3aI7eG5QdtDqrQAGUATHBm2cnOyIflZ4nf8IXOn3UxmVhwXpbcTRXoZwyNPZrRVS68LcTRMSUF38eZOJMdjALlPsj61tCpH4ZPzryxAAAAA",
+  "tier": "T15",
+  "summary": "T15 · rare · 6+ mods · 38%+ effectiveness · 38%+ item rarity"
+ },
+ "mirrorPitsRares": {
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WQ4WrDMAyE3-V-h0IZG8OvUopRY7kYYjtY8tYQ_O7DaSkpdL904j6dkFaIklaBWZFnDTnBQHishS4Tow3wYVIuG6DLzHbX7-RIytdclpecSPPhlxbRnLaoQiXoK1KoMFprQ4f_ye6OBi6bDgnm-NnxWxePwR5jY07ynOncx_fDjnQN41t_W91fIDCn-4UwoOSwu_y0IjgYzMLV5cO92FTjhYvN3pL34WZjdoIBPzRVfq74agNckP5MB-NpEm7ndm5_BSI4AngBAAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WNwQrDQAhE_8VzKPTQy_5MkWKLkOjWdUmW4L8Xc0oOndMbZhx3aI7eG5QdtDqrQAGUATHBm2cnOyIflZ4nf8IXOn3UxmVhwXpbcTRXoZwyNPZrRVS68LcTRMSUF38eZOJMdjALlPsj61tCpH4ZPzryxAAAAA",
+  "tier": "T15",
+  "summary": "T15 · rare · 6+ mods · 38%+ monster rarity · 38%+ effectiveness"
+ },
+ "cleanStart": {
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WQ0WoDIRBF_-U-L6GlNA_-SggyiWMRdnVxxjbLMv8e3ISweeiTVzxz9LpClLQJ3IoyayoZDsLXVukyMmxATKNy3QBdZva7_S5eSfmn1OXNM9F8-KNFtORNVakmfUcqVYaZDR3-x91PNHHdcspwn98dv_XwHOwaP5Usr5nOfX3Ypu4VBe70aAAHygG7ZqcVKcBhFm6hHB6Lz226cPUleoox3fxUgmDAL42NX1ccny852oCQpH9agIs0CtvZznYHHJjLtGABAAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WNwQrDQAhE_8VzKPTQy_5MkWKLkOjWdUmW4L8Xc0oOndMbZhx3aI7eG5QdtDqrQAGUATHBm2cnOyIflZ4nf8IXOn3UxmVhwXpbcTRXoZwyNPZrRVS68LcTRMSUF38eZOJMdjALlPsj61tCpH4ZPzryxAAAAA",
+  "tier": "T15",
+  "summary": "T15 · rare · 6 mods · 30%+ monster rarity"
+ },
+ "grandStone": {
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3VRQYrDMAz8i86hdKELxV8pxaixUgSJHSS52xD898VJKMmhJ4_RzHg0nkENLSu4GdJonCI4UGqz4KMnKA103BvJQrBpJL-772CLRs8k08FnwPH0h5NaiouVoLAdKYJCUEppKvmLd50YkyyYI7if30p_V7AJB3xy64cU9SOqxMt5mzPv1Of1Pdb22zJJJI9G4RDVJC9RS7N0puBuayXgAGOAXVW3GTiAg1Eph3RaDx_z8CDxqfPYdfz2QwoKDbywz_RJd91Wu5YGAmv9hQCuw16p3Mu9_ANZnAkhsQEAAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WNwQrDQAhE_8VzKPTQy_5MkWKLkOjWdUmW4L8Xc0oOndMbZhx3aI7eG5QdtDqrQAGUATHBm2cnOyIflZ4nf8IXOn3UxmVhwXpbcTRXoZwyNPZrRVS68LcTRMSUF38eZOJMdjALlPsj61tCpH4ZPzryxAAAAA",
+  "tier": "T15",
+  "summary": "T15 · rare · corrupted · 8 mods · 40%+ effectiveness · 10%+ item rarity"
+ },
+ "grandStart": {
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOMQrDMAxF76I5FDp08WWK6ipF4MZGkmlN0N2L3SUesj2hp_-1gxpaVQg75GKcNwigFKvgIxH4AisnIxmCtUL3w3zAiEavLG3KeWO5fLCp5W1ECQrbrAgKgbsvXT7J7htjksG8Qbjeuv7t8D9ljWd_ZZFajJ5T64pJR637D77fBGYBAQAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WNwQrDQAhE_8VzKPTQy_5MkWKLkOjWdUmW4L8Xc0oOndMbZhx3aI7eG5QdtDqrQAGUATHBm2cnOyIflZ4nf8IXOn3UxmVhwXpbcTRXoZwyNPZrRVS68LcTRMSUF38eZOJMdjALlPsj61tCpH4ZPzryxAAAAA",
+  "tier": "T15",
+  "summary": "T15 · rare · uncorrupted"
+ },
  "six": {
   "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3VQQYrDMAz8y5xDYQ_bg79SilFruRgSO8hy2xD09-K0LOlhTxqh0cxIK6qStgq3osyaSoZD5WsTuowMGxDTqCwbQZeZ_a7fwSsp34osXzoTzYcHLVVL3qSEJOk3RUgYZjZ08j_afaKJZcMpw_38dvqzA9t2-w0V7vSOCAfKAbvopxUpwGGu3EI5vIvPbbqw-BI9xZiefiqhYsCdxsZ_XseP1dEGhFT7VwJcpLGyne1sL28dFXRBAQAA",
   "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WNwQrDQAhE_8VzKPTQy_5MkWKLkOjWdUmW4L8Xc0oOndMbZhx3aI7eG5QdtDqrQAGUATHBm2cnOyIflZ4nf8IXOn3UxmVhwXpbcTRXoZwyNPZrRVS68LcTRMSUF38eZOJMdjALlPsj61tCpH4ZPzryxAAAAA",
@@ -89,6 +125,12 @@ const STONE_PRESETS={
   "tier": "T15",
   "summary": "T15 · rare · 6 mods · 85%+ waystone drop chance"
  },
+ "citadel135": {
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WPQQqDQAxF75K1FETsYi5ToqQlYCdDJmIHyd3LjF3ooln98F8eZIdsaGuGsIMkY4kQINO8Kk4LgXfw5MVIG2Al0eO0n-KMRi_RcvG8Md02LNkkNpWisl0RRSVw967Cf9y1MSZtmSOEfqz4B0J__x1OEo8fjn4Yvc4Xr4AKst0AAAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3VNywrCQAz8l5yL0EM97M9IKFECmqzZLLqU_Lukp_bgnGaY1wbN0XuDsoFWZxUogDIgJrjz08l2y0el20Ef6IpOD7VxWnhhvXxwNFehnDI09nNEVLrwuxNExJSNPwfpOJPtnAXKvGT8C2W-RuIHt02udMQAAAA",
+  "tier": "T15–16",
+  "summary": "T15–16 · rare · 135%+ waystone drop chance"
+ },
  "highFragments": {
   "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WPMQrDMAxF76I5lIbSDr5MUYJaBIllZIXWBN292OmQDNH0xX96oBWyoS0ZwgqSjCVCgEzjojhMBN7BiycjbYCVRM_dvosjGr1Fy8EzY7p8sGST2FSKynZEFJXA3bsKn7hrY0zaMkcI_b3iXwj94384SNx-2Prb1ev8ABwRx-LdAAAA",
   "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3VNywrCQAz8l5yL0EM97M9IKFECmqzZLLqU_Lukp_bgnGaY1wbN0XuDsoFWZxUogDIgJrjz08l2y0el20Ef6IpOD7VxWnhhvXxwNFehnDI09nNEVLrwuxNExJSNPwfpOJPtnAXKvGT8C2W-RuIHt02udMQAAAA",
@@ -130,6 +172,12 @@ const STONE_PRESETS={
   "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WNwQrDQAhE_8VzKPTQy_5MkWKLkOjWdUmW4L8Xc0oOndMbZhx3aI7eG5QdtDqrQAGUATHBm2cnOyIflZ4nf8IXOn3UxmVhwXpbcTRXoZwyNPZrRVS68LcTRMSUF38eZOJMdjALlPsj61tCpH4ZPzryxAAAAA",
   "tier": "T15",
   "summary": "T15 · rare · corrupted · 8 mods"
+ },
+ "nukeBreachRich": {
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3VRQYrDMAz8i86hsIVC8VdKMWqsFEFiB0nebQj-e7HbLcmhJ4-t0Wg0XkENLSu4FdJsnCI4UOqz4G0kKB0MPBpJI9gyk9_cN7BHo3uSZacz4Xz4w0UtxSYlKGx7iqAQlFK6Sv6iXSvGJA1zBPdzqvRHBe_GCe_c-ylF_TRV4vG_zizbxzaPtf-2TBLJs1HYWTXJzWrpWmYK7vKKBBxgDLCJ6rICB3AwK-WQDq_DxzzdSHwaPA4DP_yUgkIHvzhm-rg7v1c7lw4Ca_2FAG7AUalcy7U8ASeeGAyxAQAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WNwQrDQAhE_8VzKPTQy_5MkWKLkOjWdUmW4L8Xc0oOndMbZhx3aI7eG5QdtDqrQAGUATHBm2cnOyIflZ4nf8IXOn3UxmVhwXpbcTRXoZwyNPZrRVS68LcTRMSUF38eZOJMdjALlPsj61tCpH4ZPzryxAAAAA",
+  "tier": "T15",
+  "summary": "T15 · rare · corrupted · 8 mods · 25%+ effectiveness · 25%+ item rarity"
  },
  "nukeEight": {
   "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WQzYrDMAyE30XnUHZhF4pfpRSjxkoxxD9I8m5D8LsXO6Ukh548Rp-G0awgiloEzAopq08RDAiNhfE2E9QBJj8rcQd0yWR3_50cUemeeDn4BMynf1xEU-xWjOz1iDAyQa11aPAH7zZRT9y1j2C-fxv-aOK1GPDuRxtSlPdSA3--Nmsv46fciblkJXdIpVx6qjr0egTMZbseDGB0sGvlsoJ3YCALFZdO22NjCTdimyaL0-QfNiQnMMAfzoXe6c6vK851AOelFe7ATDgL1Wu91idXe_pDnAEAAA",
@@ -193,6 +241,12 @@ const STONE_PRESETS={
  }
 }
 const STONE_BY_GUIDE={
+ "city-catalysts": "catalystCity",
+ "city-catalysts-budget": "catalystCity",
+ "abyss-cleansed": "cityAbyss",
+ "abyss-mirrors": "mirrorPits",
+ "grand-chain": "grandStone",
+ "grand-chests": "grandStart",
  "rares": "mixed",
  "boxes": "rares",
  "abyss": "abyssLoot",
@@ -206,13 +260,14 @@ const STONE_BY_GUIDE={
  "city-mixed": "cityAbyss",
  "grand-mirror": "fogPush",
  "nuke-breach": "nukeEight",
+ "nuke-breach-juiced": "nukeBreachRich",
  "nuke-expedition": "jadoNuke",
  "nuke-abyss": "nukeEight",
  "abyss-fog": "rares",
  "shrine-travel": "six",
  "tower": "tower",
  "hideout-beacon": "hideout",
- "citadels": "fragments",
+ "citadels": "citadel135",
  "halls": "fragments",
  "jade": "anomaly",
  "reservoir": "anomaly",
@@ -233,6 +288,12 @@ const STONE_BY_GUIDE={
  "fury": "white"
 }
 const STONE_ALTERNATES={
+ "city-catalysts": "cityWarmup",
+ "city-catalysts-budget": "cityWarmup",
+ "abyss-cleansed": "cleanStart",
+ "abyss-mirrors": "mirrorPitsRares",
+ "grand-chain": "eight",
+ "grand-chests": "white",
  "rares": "rares",
  "boxes": "fogPush",
  "abyss": "abyssStrict",
@@ -244,13 +305,14 @@ const STONE_ALTERNATES={
  "city-mixed": "cityMixed",
  "grand-mirror": "six",
  "nuke-breach": "nuke",
+ "nuke-breach-juiced": "eight",
  "nuke-abyss": "nuke",
  "nuke-expedition": "nuke",
  "abyss-fog": "abyssLoot",
  "no-fog": "abyssLoot",
  "buried": "fogPush",
  "unstable": "breachLoot",
- "citadels": "highFragments",
+ "citadels": "fragments",
  "halls": "highFragments",
  "stronghold": "six",
  "swords": "supply",
