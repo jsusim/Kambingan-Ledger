@@ -28,9 +28,48 @@ const AiResearch=(()=>{
  const city=/\bcit(?:y|ies)\b|도시|城市|город/i,nuke=/\bnuke(?:d)?\b|핵폭탄|핵런|核爆|核弹|核彈|оскверн[ёе]нн\S*\s+зон/i
  const mirror=/grand mirror|웅장한 거울|恢宏之镜|恢宏之鏡|больш\S* зеркал/i
  const rare=/rare (?:packs?|monsters?|stack)|희귀 (?:몬스터|몹)|稀有怪|редк\S* монстр/i
+ const {island,otherExpedition,grandVariant,grandRoute}=CommunityIntl
+ const grand=id=>id==='grand-chain'||id==='grand-chests'
  const typed=(s,prefix)=>[abyss.test(s)&&'abyss',breach.test(s)&&'breach',exp.test(s)&&'expedition'].filter(Boolean).map(k=>prefix+k)
+ // These variants need explicit evidence. Never inherit the generic Nuke
+ // waystone section, the City Expedition page or the Ulaman sample.
+ const cleansed=/\bcleansed\b|정화(?:된)?\s*(?:지역|지도)|[净淨]化地[图圖区區]|очищенн\S*\s+(?:област|карт)/i
+ const ordinary=/\bfracturing mirrors?\b|\b(?:ordinary|regular) delirium\b|일반\s*환영|普通亢[奋奮]|обычн\S*\s+делириум/i
+ const catalyst=/\bcatalysts?\b|촉매|催化[剂劑]|катализатор/i
+ const cheap=/\b(?:budget|low[- ]cost|cheap)\b|저자본|저예산|低[价價配]|бюджетн/i
+ const premium=/\b(?:juiced|premium|full set|high[- ]investment|triple[- ]rolls?)\b|고자본|高投[资資]|дорог\S*\s+вариант/i
+ const heavy=s=>mirror.test(s)||/200\s*%/.test(s)
+ const variants=new Set(['abyss-cleansed','abyss-mirrors','city-catalysts','city-catalysts-budget','nuke-breach-juiced'])
+ function variant(s){
+  if(abyss.test(s)&&(cleansed.test(s)||ordinary.test(s))){
+   if(city.test(s)||nuke.test(s)||heavy(s)||breach.test(s)||exp.test(s)||cleansed.test(s)&&ordinary.test(s))return []
+   return [cleansed.test(s)?'abyss-cleansed':'abyss-mirrors']
+  }
+  if(breach.test(s)&&city.test(s)&&catalyst.test(s)){
+   if(nuke.test(s)||heavy(s)||abyss.test(s)||exp.test(s)||cheap.test(s)&&premium.test(s))return []
+   return [cheap.test(s)?'city-catalysts-budget':'city-catalysts']
+  }
+  if(nuke.test(s)&&breach.test(s)&&premium.test(s))
+   return city.test(s)||cheap.test(s)||abyss.test(s)||exp.test(s)?[]:['nuke-breach-juiced']
+  return null
+ }
+ function variantMatches(route,s){
+  const explicit=variant(s)
+  if(explicit&&!explicit.includes(route))return false
+  if(!variants.has(route))return !(route==='nuke-breach'&&premium.test(s)||route==='abyss'&&(ordinary.test(s)||cleansed.test(s)))
+  if(exp.test(s)||island.test(s))return false
+  if(route==='nuke-breach-juiced')return !city.test(s)&&!abyss.test(s)&&!cheap.test(s)
+  if(nuke.test(s)||heavy(s))return false
+  if(route.startsWith('city-catalysts'))return !abyss.test(s)&&!(route==='city-catalysts'?cheap:premium).test(s)
+  return !city.test(s)&&!breach.test(s)&&!(route==='abyss-cleansed'?ordinary:cleansed).test(s)
+ }
  function topic(s){
-  if(!s||bad(s)||/grand expedition|island|정화 지역|очищенн\S* област|水域远征|amanamu|gold farm|골드 파밍|ritual|ритуал|祭坛/.test(s.toLowerCase()))return []
+  if(!s||bad(s)||/amanamu|gold farm|골드 파밍|ritual|ритуал|祭坛/.test(s.toLowerCase()))return []
+  if(island.test(s))return [grandRoute(s)].filter(Boolean)
+  if(/island/i.test(s))return []
+  const specificVariant=variant(s)
+  if(specificVariant)return specificVariant
+  if(cleansed.test(s)||ordinary.test(s))return []
   if(nuke.test(s)){
    if(city.test(s))return [] // Four-tablet City nukes have a different setup.
    const specific=typed(s,'nuke-')
@@ -44,7 +83,8 @@ const AiResearch=(()=>{
    if(/mixed|혼합|混合|смешан/i.test(s)||typed(s,'').length>=2)return ['city-mixed']
    return [abyss.test(s)?'city-abyss':exp.test(s)?'city-expedition':''].filter(Boolean)
   }
-  if(mirror.test(s)||/делириум|\bdelirium\b|환영|亢奋|亢奮/i.test(s))return ['grand-mirror']
+  if(mirror.test(s))return ['grand-mirror']
+  if(/делириум|\bdelirium\b|환영|亢奋|亢奮/i.test(s))return abyss.test(s)||breach.test(s)?[]:['grand-mirror']
   if(/buried strongbox|cryptic key|매장된 금고|埋藏的保险箱|зарыт\S* ларц|закопан\S* ларц/i.test(s))return ['boxes']
   if(rare.test(s)&&(!breach.test(s)&&!abyss.test(s)||breach.test(s)&&abyss.test(s)))return ['rares']
   return [abyss.test(s)?'abyss':breach.test(s)?'breach':''].filter(Boolean)
@@ -135,6 +175,7 @@ const AiResearch=(()=>{
  // Rank setup and execution details ahead of generic descriptions. Never
  // transfer a section for one encounter to a different one on the same page.
  const signals=[
+  /runic|verisium|currency chests?|룬\s*연쇄|화폐\s*상자|符文|通[货貨]箱|рунн|валютн\S*\s+сундук/i,
   /waystones?|\bT(?:ier )?1[56]\b|경로석|換界石|引路石|путев\S* кам/i,
   /tablet|서판|碑牌|[石碑]板|плитк/i,
   /atlas master|hilda|jado|doryani|ancient inscriptions|대가|힐다|자[도두]|도리아니|大师|大師|Хильд|Джадо|Дориани|мастер/i,
@@ -165,10 +206,15 @@ const AiResearch=(()=>{
   const title=rows.find(r=>r.tag==='title')?.text||'',head=rows.find(r=>r.tag==='h1')?.text||''
   if(bad(title)||bad(head)||/access denied|just a moment|forbidden|sign in|log in|error\b|not found/i.test(title+' '+head))return []
   const detail=indexes.includes(key),extraDoc=Object.hasOwn(extra,key)
+  if(!detail&&key!=='cn'&&(island.test(head||title)||variant(head||title)))return []
   let scope
   if(detail){
    // A stale slug or a retitled post must independently match the new heading.
    scope=topic(head||title).filter(id=>!doc.routes||doc.routes.includes(id))
+   if(!scope.length&&doc.routes?.some(grand)&&!otherExpedition.test(head||title)){
+    const variant=grandVariant(head||title)
+    if(doc.routes.includes(variant))scope=[variant]
+   }
    if(!scope.length)return []
   }else scope=extraDoc?[]:key==='tw'?['abyss']:D.mapped[key]?[D.mapped[key]]:[]
   const isNuke=key==='nuke'||scope.some(id=>D.nukeIDs.includes(id))
@@ -189,7 +235,8 @@ const AiResearch=(()=>{
      h2=text;h3=''
      if(bad(h2)){active=[];continue}
      if(extraDoc)active=sections[key].test(h2)?[key]:[]
-     else if(key==='cn')active=topic(h2)
+     else if(key==='cn')active=/^水域远征$/.test(h2)?['grand-chests']:topic(h2)
+     else if(island.test(h2)&&!scope.some(grand))active=[]
      else if(isNuke)active=nukeSection(h2).filter(id=>!scope.length||scope.includes(id))
      else active=scope
     }else h3=text
@@ -210,6 +257,12 @@ const AiResearch=(()=>{
     const mixed=active.includes('city-abyss')&&/\bHilda\b/i.test(part)&&/Ancient Inscriptions/i.test(part)&&
      /(?:different|distinct) tablet types?/i.test(part)&&!/Rogue Exile|Ulaman|Abyss|Doryani|expedition/i.test(part)
     for(const route of mixed?[...active,'city-mixed']:active){
+     if(!variantMatches(route,h2+' '+h3+' '+part))continue
+     if(grand(route)){
+      const context=h2+' '+h3+' '+part
+      if(otherExpedition.test(context)||[h2,h3,part].some(t=>grandVariant(t)&&grandVariant(t)!==route))continue
+      if(key==='cn'&&h2==='水域远征'&&grandVariant(part)!=='grand-chests')continue
+     }else if(island.test(h3+' '+part))continue
      if(route==='grand-mirror'&&!/fog|delirious|mirror|亢奋|稀有怪|之镜|환영|거울|туман|зеркал|делириум|процент/i.test(part))continue
      if(ids.has(route))evidence.push({route,url,key,title,text:part})
     }

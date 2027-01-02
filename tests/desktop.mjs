@@ -8,7 +8,7 @@ let hookSaved=false,state=null,generation=0,shot=null,t=0,acks=0,sends=0,conflic
 let deliveryMode=200,failedSave=false
 const dispatched=[]
 function elem(){
- return {value:'',hidden:false,open:false,classList:{toggle(){},add(){},remove(){}},replaceChildren(){this.innerHTML=''},showModal(){this.open=true},close(){this.open=false},addEventListener(){},contains(){return false},querySelector(){return null},querySelectorAll(){return []},focus(){},add(){},options:[],setAttribute(){}}
+ return {value:'',hidden:false,open:false,classList:{toggle(){},add(){},remove(){}},replaceChildren(){this.innerHTML=''},showModal(){this.open=true},close(){this.open=false},listeners:{},addEventListener(k,f){(this.listeners[k]??=[]).push(f)},contains(){return false},querySelector(){return null},querySelectorAll(){return []},focus(){},add(){},options:[],setAttribute(){}}
 }
 async function boot(){
  const nodes={},pageTab={},locked='a'.repeat(32)
@@ -65,6 +65,34 @@ const one=await boot(),run=one.run
 assert.match(one.nodes.session.innerHTML,/F8/)
 assert.match(one.nodes.session.innerHTML,/Restore history/)
 assert.ok(!one.nodes.session.innerHTML.includes('Sign in'))
+// Exercise the actual embedded navigation, graphics and strategy dialog.
+const initialData=run("JSON.stringify(data)")
+const openSection=section=>{
+ one.ctx.location.hash='#strategies/'+section
+ run("page='strategies';StrategyUI.syncSection();StrategyUI.display(true)")
+ return one.nodes.strategies.innerHTML
+}
+assert.match(openSection('catalysts'),/City Breach without Delirium/)
+assert.match(openSection('setups'),/45 of 45 setups/)
+const clickPlan=plan=>{
+ const button={dataset:{plan}}
+ const target={closest:s=>s==='button'?button:null}
+ for(const listener of one.nodes.strategies.listeners.click)listener({target})
+ return one.nodes.strategies.innerHTML
+}
+const plans=run('[...ROUTES,...SPECIAL_ROUTES].map(r=>r.id)')
+assert.equal(plans.length,22)
+for(const plan of plans){
+ const html=clickPlan(plan)
+ assert.ok(html.includes('data-run="'+plan+'"'),plan)
+ assert.ok(html.includes('data-route="'+plan+'" aria-pressed="true"'),plan)
+ assert.doesNotMatch(html,/NaN|href="undefined"/,plan)
+ assert.ok(run('strategyLabel({strategy:'+JSON.stringify(plan)+'})'),plan)
+}
+assert.equal(run("JSON.stringify(data)"),initialData)
+assert.equal(sends,0)
+one.ctx.location.hash=''
+run("page='session';render()")
 const sample=process.argv[2]?JSON.parse(fs.readFileSync(process.argv[2])):{
  format:'kambingan-ledger-v1',revision:1,pins:{},s:run('session()'),history:[run('session()')]}
 one.ctx.backup=sample
@@ -175,7 +203,7 @@ assert.equal(three.nodes.drSend.disabled,true)
 console.log('Mock manual report used the configured destination without exposing the URL.')
 
 // v1.2 documents have neither pauses nor scanIssues. Start a fresh offline
-// ledger, exercise the compiled dashboard and round trip a v1.3 backup.
+// ledger, exercise the compiled dashboard and round trip a v1.4 backup.
 hookSaved=false;state=null;generation=0
 const four=await boot()
 const prep=`decode=async file=>({...file,getContext:()=>({getImageData:()=>file})})`
@@ -228,7 +256,7 @@ await seven.run("Restore.install(Restore.check({...data,format:'kambingan-ledger
 assert.equal(seven.run('ScanReview.count(data.history[0])'),1)
 assert.equal(seven.run('data.history[0].pauses[0][1]'),9000000)
 assert.equal(sends,3)
-console.log('Desktop v1.3 · F8 obstruction, correction, pause/relaunch, batch, explicit estimate, History, Discord preview and recovery passed.')
+console.log('Desktop v1.4 · F8 obstruction, correction, pause/relaunch, batch, explicit estimate, History, Discord preview and recovery passed.')
 state.backupBlocked=true
 const eight=await boot()
 assert.match(eight.nodes.modalTitle.textContent,/export only/)
@@ -286,15 +314,41 @@ assert.equal(state.doc.data.s.frames.at(-1).q[sac],0)
 assert.equal(issueCount(),0)
 assert.equal((await capture(sacTestImage(2,'art'),10800000)).q[sac],2)
 assert.equal(latestRate(),7)
+assert.equal(fixed.run('GuideForecast.cutoff()'),5)
+assert.equal(fixed.run('data.s.scanIssues[0].kind'),'jackpot')
+assert.equal(fixed.run('data.s.scanIssues[0].name'),sac)
+assert.equal(issueCount(),1)
 assert.equal((await capture(sacTestImage(3,'dim'),14400000)).q[sac],undefined)
 assert.equal(fixed.run("summarize(data.s,prices(),pins()).rows.find(i=>i.name==='Breachlord Sac').last"),2)
-assert.equal(issueCount(),1)
+assert.equal(issueCount(),2) // The previous 7-Div change and this unreadable capture.
+assert.equal(fixed.run('data.s.scanIssues[1].kind'),'unreadable')
 fixed.ctx.img={...sacTestImage(4,'dim'),type:'image/png',name:'fragment.png',lastModified:18000000}
 const entry=await fixed.run('Batch.read(img)')
 assert.equal(entry.q[sac],undefined)
 assert.ok(entry.checks.unreadable.includes(sac))
 assert.equal(sends,3)
 console.log('Sac guard passed · empty slot, number overlay, missing number, tint, partial art, F8, batch, zero confirmation and net returns.')
+
+// F8 and batch use the same saved custom marker, including resized review.
+hookSaved=false;state=null;generation=0;shot=null
+const customLayout=await boot()
+customLayout.run(prep)
+customLayout.run(`FixedTabs.scan=CurrencyScanner.scan=GridImport.scan=()=>null
+ match=canvas=>({name:'Custom stash',slots:[{name:'Divine Orb',r:[12,14,8,9]}],scaled:canvas.scaled})
+ scanSlot=()=>({name:'Divine Orb',ok:true,value:'4'})`)
+t=3600000;shot={width:1200,height:900}
+await customLayout.run('Companion.poll()')
+assert.equal(shot,null)
+assert.equal(customLayout.run('data.s.frames[0].q["Divine Orb"]'),4)
+assert.equal(customLayout.run('data.s.frames[0].tab'),'Custom stash')
+assert.equal(customLayout.run('data.s.frames[0].via'),'Companion')
+t=5400000;shot={width:1600,height:1200,scaled:true}
+await customLayout.run('Companion.poll()')
+assert.ok(shot)
+assert.match(customLayout.run('pending[0].reason'),/size changed/)
+assert.equal(customLayout.run('data.s.frames.length'),1)
+assert.equal((await customLayout.run('Batch.read({scaled:true})')).scaled,true)
+console.log('Custom F8 route and resized capture pending review passed.')
 
 // Run the packaged JS, allowing only in-process HTTP fixtures. Reopening
 // uses the last acknowledged save and the native configured flag.
@@ -411,8 +465,8 @@ const importedIds=state.doc.data.history.map(r=>r.id)
 const flow=await boot()
 assert.deepEqual(Array.from(flow.run('data.history.map(r=>r.id)')),importedIds)
 assert.equal(sends,limitedSends)
-assert.equal(flow.run('DesktopUpdates.version'),'v1.3')
-assert.equal(flow.run('Changelog.latest'),'1.3')
+assert.equal(flow.run('DesktopUpdates.version'),'v1.4')
+assert.equal(flow.run('Changelog.latest'),'1.4')
 assert.equal(flow.nodes.releaseNotice.hidden,true)
 flow.run('DesktopUpdates.dialog()')
 assert.match(flow.nodes.content.innerHTML,/id="checkBetas" type="checkbox" checked/)

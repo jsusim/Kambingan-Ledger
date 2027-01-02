@@ -19,6 +19,26 @@ const GridLocator=(()=>{
    }
    Y[y]=sum
   }
+  const full=fit(w,h,lum,X,Y)
+  if(full||w<h*1.1)return full
+  // In wide F8 captures, bright HUD rows can displace every stash divider
+  // from the peak list. Retry with just the left panel contributing peaks.
+  // Keep the full stride and pixels for all divider and outside-grid tests.
+  for(const ratio of [.67,.83]){
+   const limit=Math.ceil(h*ratio)
+   if(limit<264)continue
+   for(let y=0;y<h;y++){
+    let sum=0
+    for(let k=y*w,end=k+limit;k<end;k++)sum+=lum[k]
+    Y[y]=sum
+   }
+   const panel=fit(w,h,lum,X.subarray(0,limit),Y)
+   if(panel)return panel
+  }
+  return null
+ }
+ function fit(w,h,lum,X,Y){
+  const side=Math.min(X.length,h)
   function peaks(profile){
    const p=[],r=new Float32Array(profile.length)
    for(let i=2;i<profile.length-2;i++){
@@ -30,6 +50,7 @@ const GridLocator=(()=>{
    return {r,p:p.sort((a,b)=>r[b]-r[a]).slice(0,110).sort((a,b)=>a-b)}
   }
   const px=peaks(X),py=peaks(Y)
+  if(px.p.length<2||py.p.length<2)return null
   // Fit one axis from two distant interior lines. The outer rim can be
   // cropped flush with the panel, highlighted, transparent or irregular.
   function axes({r,p},n){
@@ -109,7 +130,7 @@ const GridLocator=(()=>{
     const cy=check(y.start,x.start,y.step,n,false)
     if(!cy||Math.abs(cx.pitch-cy.pitch)*n>3)continue
     const step=(cx.pitch+cy.pitch)/2,len=step*n,left=cx.center-len/2,top=cy.center-len/2
-    if(left< -2||top< -2||left+len>w+2||top+len>h+2)continue
+    if(left< -2||top< -2||left+len>X.length+2||top+len>h+2)continue
     const score=cx.score+cy.score
     if(!best||best.score<score)best={x:left,y:top,step,n,score}
    }

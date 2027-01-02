@@ -5,5 +5,6 @@ native/bundle.h
 *.zip
 *.json
 !/data/strategy-guide.json
+!/data/strategy-guide-v1.4.json
 *.png
 *.webp

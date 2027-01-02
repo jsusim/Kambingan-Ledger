@@ -54,7 +54,7 @@ extern UINT RegisterWindowMessageW(const WCHAR *);
 extern void hkAcquire(void *) __asm__("AcquireSRWLockExclusive");
 extern void hkRelease(void *) __asm__("ReleaseSRWLockExclusive");
 
-enum { hkSlots=8, hkMax=128*1024*1024, hkCallback=0x8001, hkReopen=0x8002, hkKey=777 };
+enum { hkSlots=8, hkMax=128*1024*1024, hkCallback=0x8001, hkReopen=0x8002, hkUpdate=0x8003, hkKey=777 };
 typedef struct {
     unsigned refs, id;
     uint64_t timestamp;
@@ -264,6 +264,21 @@ static void hkMenu(HWND window) {
     else if(action==2)hkEnable(!hkBound);
     else if(action==3)hkQuit(window);
 }
+/* Keep the registered icon unchanged, even if Explorer restarts. No text,
+   URL, or user details from the dashboard are passed to the Windows shell. */
+static void hkReleaseNotice(void) {
+    static const WCHAR title[]=L"Kambingan Ledger update";
+    static const WCHAR message[]=L"A newer Windows release is available. Review the update banner on your Ledger dashboard.";
+    hkNotify notice={0};
+    notice.size=sizeof(notice);
+    notice.window=hkTray.window;
+    notice.id=hkTray.id;
+    notice.flags=0x10; /* NIF_INFO */
+    notice.infoFlags=0x91; /* NIIF_INFO | NIIF_NOSOUND | NIIF_RESPECT_QUIET_TIME */
+    memcpy(notice.infoTitle,title,sizeof(title));
+    memcpy(notice.info,message,sizeof(message));
+    Shell_NotifyIconW(1,&notice); /* NIM_MODIFY */
+}
 static LRESULT hkProc(HWND window,UINT msg,WPARAM w,LPARAM l) {
     if(hkTaskbar&&msg==hkTaskbar){
         Shell_NotifyIconW(0,&hkTray);
@@ -276,6 +291,7 @@ static LRESULT hkProc(HWND window,UINT msg,WPARAM w,LPARAM l) {
             else if(l==0x0205)hkMenu(window);
         }
         return 0;
+    case hkUpdate:if(!hkClosing)hkReleaseNotice();return 0;
     case hkReopen:hkShow();return 0;
     case 0x0312:if(w==hkKey)hkTake();return 0;
     case 0x0010:hkQuit(window);return 0;

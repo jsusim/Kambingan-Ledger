@@ -8,6 +8,7 @@ const Batch=(()=>{
   if(!entries.length)return 'Add screenshots to begin.'
   if(entries.some(e=>!e.done))return 'Reading the screenshots on this device…'
   if(!Number.isFinite(t)||t<0)return 'Enter a checkpoint time.'
+  if(entries.some(e=>e.scaled&&!e.confirmed))return 'Confirm each resized custom layout after checking its counts.'
   if(entries.some(e=>e.grid&&(!e.checked||GridImport.validTab(e.tab,e.grid.n))))return 'Review the highlighted grids and confirm each tab name.'
   if(entries.some(e=>!e.tab||!valid(e.q)))return 'Remove unreadable images or correct the highlighted counts.'
   if(new Set(entries.map(e=>key(e.tab))).size!==entries.length)return 'Keep one shot per tab. For different points in time, choose Import separately.'
@@ -18,26 +19,24 @@ const Batch=(()=>{
  }
  async function read(file){
   const c=await decode(file)
-  const pic=pixels(c,[0,0,c.width,c.height]),found=FixedTabs.scan(pic)||CurrencyScanner.scan(pic)
-  let q,tab,notes=[],checks=found||{}
-  if(found){
+  const found=identifyStash(c)
+  let q,tab,notes=[],checks=found?.custom?{}:found||{}
+  if(found?.grid){
+   const {grid}=found,stats=GridImport.compute(grid)
+   const ok=grid.matched&&!stats.error&&!GridImport.assessGrid(grid,file.lastModified||Date.now(),grid.tab,stats)
+   return gridEntry(grid,!!ok)
+  }
+  if(found&&!found.custom){
    tab=found.tab||'Currency';q=found.q
    if(found.detail)notes.push('Flexible slots only. Use a full Currency screenshot for this tab’s balance.')
    if(found.unreadable?.length)notes.push('Unreadable · '+found.unreadable.join(', '))
    if(found.full===false)notes.push('Cropped flexible rows')
    if(found.unknown?.length)notes.push(found.unknown.length+' unidentified slots')
   }else{
-   const custom=match(c)
-   if(!custom){
-    const grid=GridImport.scan(pic,c)
-    if(grid){
-     const stats=GridImport.compute(grid)
-     const ok=grid.matched&&!stats.error&&!GridImport.assessGrid(grid,file.lastModified||Date.now(),grid.tab,stats)
-     return gridEntry(grid,!!ok)
-    }
-   }
+   const custom=found?.custom
    if(!custom)return {error:'Tab not recognized. Show the full grid without a tooltip.'}
    tab=custom.name
+   if(custom.scaled)notes.push('Image size changed. Check this layout and its counts.')
    const rows=custom.slots.map(x=>scanSlot(c,x.name,x.r,x.ref))
    const safe=rows.filter(x=>x.ok&&/^[0-9]{1,8}$/.test(x.value))
    q=Object.fromEntries(safe.map(x=>[x.name,Number(x.value)]))
@@ -45,7 +44,7 @@ const Batch=(()=>{
    if(safe.length<rows.length)notes.push('Uncertain · '+rows.filter(x=>!safe.includes(x)).map(x=>x.name).join(', '))
   }
   if(!valid(q))return {error:'No readable counts. Try a clearer image.'}
-  return {tab,q,notes,checks}
+  return {tab,q,scaled:!!found.custom?.scaled,notes,checks}
  }
  function gridEntry(grid,checked){
   const stats=GridImport.compute(grid)
@@ -99,6 +98,7 @@ const Batch=(()=>{
    return `<div class="batchEntry"><div class="row"><div><b>${esc(e.tab||(e.grid?GridImport.kind(e.grid.n):e.done?'Unable to read':'Scanning…'))}</b> ${e.tab?'<span class="small" data-totals>'+Object.values(e.q).filter(Boolean).length+' stacks · '+fmt(total,4)+' div read</span>':''}
     <small>${esc(e.file.name)} · ${stamp(e.time)}</small></div><button class="link warn" data-drop-shot="${i}">Remove</button></div>
     ${issues.length||e.error?`<div class="small gold">${esc(e.error||issues.join(' · '))}</div>`:''}
+    ${e.scaled?`<label class="inline"><input type="checkbox" data-confirm-sized="${i}"${e.confirmed?' checked':''}> I checked this layout and its counts</label>`:''}
     ${e.grid?`<div class="giBatch">${e.grid.banner?`<img class="giHeader" src="${e.grid.banner}" alt="Tab strip">`:''}<button class="${e.checked?'':'primary'}" data-grid-review="${i}">${e.checked?'Edit':'Review'} ${e.grid.n} × ${e.grid.n} grid</button></div>`:e.tab?`<details><summary>Review ${Object.keys(e.q).length} counts</summary><div class="batchCounts">${Object.keys(e.q).map((name,j)=>`<label>${esc(name)}<input type="number" min="0" max="99999999" step="1" data-row="${i}" data-col="${j}" value="${esc(e.q[name])}"></label>`).join('')}</div></details>`:''}
    </div>`
   }).join('')
@@ -142,12 +142,14 @@ const Batch=(()=>{
   $('batchAdd').onclick=()=>$('batchFiles').click()
   $('batchFiles').onchange=e=>{add(e.target.files);e.target.value=''}
   $('batchRows').onclick=e=>{
+   const resized=ctx.entries[+e.target.dataset.confirmSized]
+   if(resized?.scaled){resized.confirmed=e.target.checked;update();return}
    const entry=ctx.entries[+e.target.dataset.gridReview]
    if(entry?.grid){
     const time=$('when').value
     ctx.editing=true
     GridImport.review(entry,grid=>{
-     Object.assign(entry,gridEntry(grid,true))
+     Object.assign(entry,gridEntry(grid,true),{reviewed:true})
      ctx.edited=true
     },()=>{
      if(state!==ctx)return
@@ -182,7 +184,7 @@ const Batch=(()=>{
    const t=Date.parse($('when').value)
    if(check(ctx.entries,t,data.s.frames,pending))return update()
    const frames=prepare(ctx.entries,t,data.s.frames,ctx.manual)
-   for(const entry of ctx.entries)if(entry.grid)GridImport.remember(entry.grid,entry.tab)
+   for(const entry of ctx.entries)if(entry.grid&&entry.reviewed)GridImport.remember(entry.grid,entry.tab)
    state=null;data.s.frames.push(...frames)
    frames.forEach((frame,i)=>ScanReview.record(data.s,frame,ctx.entries[i].checks))
    lastScan='Checkpoint saved · '+frames.length+' tab'+(frames.length===1?'':'s')+' at '+stamp(t)+'.'+(ctx.entries.some(e=>e.notes.length)?' Some slots were skipped. Check the counts in Timeline.':'')

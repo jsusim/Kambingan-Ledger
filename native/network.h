@@ -98,8 +98,8 @@ static void netFetch(uintptr_t client,const WCHAR *host,const WCHAR *path,const 
        Fresh handles keep personal requests and public quotes isolated. */
     DWORD disabled=1|2|4,compression=1|2;
     const WCHAR *agent=post?
-        L"DiscordBot (https://github.com/jsusim/Kambingan-Ledger, 1.3) KambinganLedgerDesktop":
-        L"KambinganLedgerDesktop/1.3";
+        L"DiscordBot (https://github.com/jsusim/Kambingan-Ledger, 1.4) KambinganLedgerDesktop":
+        L"KambinganLedgerDesktop/1.4";
     session=WinHttpOpen(agent,4,0,0,0); /* AUTOMATIC_PROXY */
     if(!session || !WinHttpSetTimeouts(session,3000,4000,4500,6300))goto finish;
     connection=WinHttpConnect(session,host,443,0);
@@ -172,7 +172,7 @@ static void updateRoute(uintptr_t client,const char *path){
     if(netEqual(path,"/updates/releases"))
         netFetch(client,L"api.github.com",L"/repos/jsusim/Kambingan-Ledger/releases?per_page=30",0,0,&page);
     else if(netEqual(path,"/updates/guides"))
-        netFetch(client,L"raw.githubusercontent.com",L"/jsusim/Kambingan-Ledger/main/data/strategy-guide.json",0,0,&page);
+        netFetch(client,L"raw.githubusercontent.com",L"/jsusim/Kambingan-Ledger/main/data/strategy-guide-v1.4.json",0,0,&page);
     else return netFail(client,404);
     if(!page.data)return netFail(client,502);
     answer(client,200,"application/json",page.data,page.size);

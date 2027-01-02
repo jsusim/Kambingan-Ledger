@@ -1,10 +1,300 @@
 const SHOP={
+ "catBlood": {
+  "type": "Breach Tablet",
+  "uses": 10,
+  "rolls": [
+   {
+    "affix": "of the Flow",
+    "label": "increased quantity of Hiveblood found in map",
+    "min": "50%",
+    "range": "30–60%"
+   },
+   {
+    "affix": "of the Form",
+    "label": "increased quantity of Wombgifts found in map",
+    "min": "40%",
+    "range": "30–60%"
+   }
+  ],
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA32O3WrDMAxGX2V816akIW0yX-4ZeleKcWNlEzh25p_REvLuxRuDjIZdSfqQztGMmHTKEXKGnxJ7B4lIfQ76agmLQLpPBIm3QLr_eDmVOEFgYJsofN-VDbWaV23QgdP9D9x5lx1_ZsKyCBiOhWggB20jlag8FCHP869aO7MWnmewgQTdJss9p105UHXbdnV3qJsWAl_aZirWkR3kodoQiU1K09Zd9drtj0-QZgtyKZj_v5wiZeN3P0W5PF4pKD-oHCmqQKNmx-79SbevBEZ9K82m97I8AFFA28S6AQAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzYrCQBCEX0XqPIhe5-gz7C2EoXU6a0PSE-dHDGHefZkVIYKeuvqv6luRMuWSYFeEOUtQWJAuqAZ5mRkWp8h0ue5-6DxyhsEgY-b4_9Eu3KbfyEhR8vJmq0GLyq0wajXwkpqjhx1oTNxGDSXBdusrmtRvA7u-mq-7FeJhMScuPuyfxWmZzhxdGFxJnFzkiURFf2Fwp7Fw45tEYY8Hg4keTXxg62tf_wA8ucRZKgEAAA"
+ },
+ "catRares": {
+  "type": "Breach Tablet",
+  "uses": 10,
+  "rolls": [
+   {
+    "affix": "of the Invasion",
+    "label": "additional rares on stabilising an Unstable Breach",
+    "min": "2",
+    "range": "1–2"
+   },
+   {
+    "affix": "of the Form",
+    "label": "increased quantity of Wombgifts found in map",
+    "min": "40%",
+    "range": "30–60%"
+   }
+  ],
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA32Oy2rDMBBFf6XctQh-5Kllv6G7EIRijdsBWXL1KAnG_x7UUnCJ6WpmLjPnzISYdMoRcoIfE3sHiUhdDvpqCbNAuo8EiddAuvt4eStxgkDPNlH4visbajEv2qADp_sfuPMuO_7MhHkWMBwL0UD22kYqUXkoQp6nX7V2Zik8T2ADCbqNljtOm3Kg2sO-OdVt1e4g8KVtpmId2EE2Kx6xCtkemmN1Otb7J8a2WoFcCub_J8dI2fjNT1EuD1cKyvcqR4oq0KDZsXt_0tWVwKBvpVn1XuYHUwCsirkBAAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzYrCQBCEX0XqPIhe5-gz7C2EoXU6a0PSE-dHDGHefZkVIYKeuvqv6luRMuWSYFeEOUtQWJAuqAZ5mRkWp8h0ue5-6DxyhsEgY-b4_9Eu3KbfyEhR8vJmq0GLyq0wajXwkpqjhx1oTNxGDSXBdusrmtRvA7u-mq-7FeJhMScuPuyfxWmZzhxdGFxJnFzkiURFf2Fwp7Fw45tEYY8Hg4keTXxg62tf_wA8ucRZKgEAAA"
+ },
+ "catBloodBudget": {
+  "type": "Breach Tablet",
+  "uses": 10,
+  "rolls": [
+   {
+    "affix": "of the Flow",
+    "label": "increased quantity of Hiveblood found in map",
+    "min": "50%",
+    "range": "30–60%"
+   },
+   {
+    "affix": "of the Form",
+    "label": "increased quantity of Wombgifts found in map",
+    "min": "30%",
+    "range": "30–60%"
+   }
+  ],
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA32O3WrDMAxGX2V816akWdtkvtwz7K4U48bKJnDszD-jJeTdh1sKGQ27kvQhnaMJMemUI-QEPyb2DhKRuhz02RJmgXQdCRLvgXT39fJR4gSBnm2icLsrG2oxL9qgA6frH7jzLjv-zoR5FjAcC9FA9tpGKlF5KEIep4daO7MUHiewgQRdRssdp005UHXTtHW7r3cNBH60zVSsAzvIfbUiEquUXVO31Vu7PTxBXtcgp4L5_8sxUjZ-cy_K5eFMQfle5UhRBRo0O3afT7ptJTDoS2lWvaf5F0OnQpa6AQAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzYrCQBCEX0XqPIhe5-gz7C2EoXU6a0PSE-dHDGHefZkVIYKeuvqv6luRMuWSYFeEOUtQWJAuqAZ5mRkWp8h0ue5-6DxyhsEgY-b4_9Eu3KbfyEhR8vJmq0GLyq0wajXwkpqjhx1oTNxGDSXBdusrmtRvA7u-mq-7FeJhMScuPuyfxWmZzhxdGFxJnFzkiURFf2Fwp7Fw45tEYY8Hg4keTXxg62tf_wA8ucRZKgEAAA"
+ },
+ "catGifts": {
+  "type": "Breach Tablet",
+  "uses": 10,
+  "rolls": [
+   {
+    "affix": "of the Form",
+    "label": "increased quantity of Wombgifts found in map",
+    "min": "30%",
+    "range": "30–60%"
+   }
+  ],
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA4WOzWoDMQyEX6XM2YRNG5LUxz5DbyEYZ61tBV5565-SsPjdixsCGxroSaNBM59mpGxzSdAzwpQ5CDQS9SXakydUhXyZCBpvkWz_-fTe7AyFgX2m-JtrF2axL2S0kfPlrlyCFOGvQqhVwXFqjQ56sD5Rs9pDCfow39BW3BJ4mMEOGnSePPecVy1gNrvnffe6X2-h8G19oQYdWaBfugecY1X_9U-Jigur6zBSxhNFEwZTEiUTabQsLB9_cOtOYbTnJh5yj_UHup0ixXQBAAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzYrCQBCEX0XqPIhe5-gz7C2EoXU6a0PSE-dHDGHefZkVIYKeuvqv6luRMuWSYFeEOUtQWJAuqAZ5mRkWp8h0ue5-6DxyhsEgY-b4_9Eu3KbfyEhR8vJmq0GLyq0wajXwkpqjhx1oTNxGDSXBdusrmtRvA7u-mq-7FeJhMScuPuyfxWmZzhxdGFxJnFzkiURFf2Fwp7Fw45tEYY8Hg4keTXxg62tf_wA8ucRZKgEAAA"
+ },
+ "catRareBudget": {
+  "type": "Breach Tablet",
+  "uses": 10,
+  "rolls": [
+   {
+    "affix": "of the Invasion",
+    "label": "additional rares on stabilising an Unstable Breach",
+    "min": "1",
+    "range": "1–2"
+   },
+   {
+    "affix": "of the Form",
+    "label": "increased quantity of Wombgifts found in map",
+    "min": "30%",
+    "range": "30–60%"
+   }
+  ],
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA32Oy2rDMBBFf6XctQh23OahZb4huxCEYo3bAVly9CgJxv9elFBwielqHsycc0fEpFOOkCP8kNg7SERqc9AXS5gE0n0gSBwC6fbr7VjWCQId20Th8Vcu1GyetUEHTvc_cOdddnzNhGkSMBwL0UB22kYqqxIoQp7GX7V2Zi48jWADCboNlltOq_Kgmu1mva-bqvmAwLe2mYq1ZwdZL3jEIuR9u95V-129eWE01QLkXDD_hxwiZeNXz6Jc7i8UlO9UjhRVoF6zY_f5GrkS6PWtNIve8_QDlsumu7kBAAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzYrCQBCEX0XqPIhe5-gz7C2EoXU6a0PSE-dHDGHefZkVIYKeuvqv6luRMuWSYFeEOUtQWJAuqAZ5mRkWp8h0ue5-6DxyhsEgY-b4_9Eu3KbfyEhR8vJmq0GLyq0wajXwkpqjhx1oTNxGDSXBdusrmtRvA7u-mq-7FeJhMScuPuyfxWmZzhxdGFxJnFzkiURFf2Fwp7Fw45tEYY8Hg4keTXxg62tf_wA8ucRZKgEAAA"
+ },
+ "pitRewards": {
+  "type": "Abyss Tablet",
+  "uses": 10,
+  "rolls": [
+   {
+    "affix": "of the Depths",
+    "label": "increased chance of Abyssal Depths",
+    "min": "18%",
+    "range": "10–20%"
+   },
+   {
+    "affix": "of Treasures",
+    "label": "Abyss pits are twice as likely to have rewards",
+    "min": "",
+    "range": ""
+   }
+  ],
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA32OzWrDMBCEX6XMWQT_JK3Rre_QWwhCjtZlwZYdrVRijN89qKXgEtPT7g47880CiTYmgV4wTpFHDw2hawq27QmrQpwngsZ7O4u8fGQ1QqHjPlL4tuUHs7k3a7CB4_wn248-eb4lwroqOJac6KA72wtlKfcR6PPyS7bebYHnBeygQfep5yvHQzaY6q2qmrqsiwIKX7ZPlKkDe-iy2QGp3ZRjdXo91WVTNHi2XLLp_06TUHLj4WcYn4aWghk7k4TEBBose_afzw0LhcHe87LucS_rA3Etu3inAQAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzWrDMBCEX6XMWZT0qlveIbdgxBqty4K9crRSqTF696CUgAvJaWf_Zr4dVqhUg9-R1iJJ4UG6oTmUbWV4nMfN7ONC48wFDpPMhfPjoR-EQ3-QmbKU7Z-rJq0qt8pozSGKdccIP9Fs3EedxOCv-zOZNB4Dr0Nzb3c7JMJjNa4xff6VoHUZOYc0hWpsIfNCoqLfcPihuXLnW0Thv04OC_128YJtaEO7A64ojBIpAQAA"
+ },
+ "fracturingMirrors": {
+  "type": "Delirium Tablet",
+  "uses": 10,
+  "rolls": [
+   {
+    "affix": "of Mirrors",
+    "label": "increased Fracturing Mirrors in Delirium fog",
+    "min": "30%",
+    "range": "15–30%"
+   }
+  ],
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA4WOzWpCMRCFX6WcdZBrq4tm3UdwJxKimSsD-bkmmaJc8u4SS-EWha7mzM8538wo1VYp0DPSVDlFaBQ6SbZHT2gK9TYRNL7Ic2YJb7u-qFAY2VfKD2e_MYt-IbPNXG9_4mOKEvkihNYUHJee6KBH6wv1UX-pQO_nX7iNbgncz2AHDbpOnk9cV91gttv1sBnePzdQ-LZeqEMDR-iP4QXn0NR_-VMhcWn1U0yUcKRs0mikUDGZguXI8fyEWw8KwV67eMk9tDtUVlVfdgEAAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzWrDMBCEX6XMWYTmqnMfoTdjxAatw4K0cvUTaozePaih4EBy2tm_mW9HqVRbgd2R1ipJYUG6oRvUbWVYfHGQLC1-fNMlcIXBIqFy_vsZN-7QH2SmLHV7MtakTeWnMXo38FKGo4ddKBQeowFTYKf9P5zUHwOnuZu3ux3iYbEWbj6dHsVpixfOLi2uFS4ucyRR0SsMbhQaD74oCnv-NIj0O8QLtrnP_Q7eAp9ULAEAAA"
+ },
+ "cleanRare": {
+  "type": "Abyss Tablet",
+  "uses": 10,
+  "rolls": [
+   {
+    "affix": "Brimming",
+    "label": "increased rare monster count",
+    "min": "25%",
+    "range": "25–35%"
+   },
+   {
+    "affix": "Abounding",
+    "label": "monster rarity",
+    "min": "15%",
+    "range": "15–20%"
+   }
+  ],
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA32O0WrDMAxFf2XcZ1OapNk6v_Uf9laKcWplCBIns-zREPLvwy2DjIY9SbpI52iGRBuTQM8YxsiDh4bQNQXbdIRFIU4jQePUTCIvHzmNUGi5ixTuZ3nBrOZVG2zgOP1h-8Enz1-JsCwKjiUTHXRrO6Ec5X8E-jz_mq13a-F5Bjto0G3s-Mpxlw9M9fZeFXW9P5ZQ-LZdomzt2UOX9YZIbVIOxaF8ratj9UwptiiXzPn_zVEouWH3KManvqFghtYkITGBesue_eezbq_Q21tuNr2X5Qd6etk3ugEAAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzWrDMBCEX6XMWZT0qlveIbdgxBqty4K9crRSqTF696CUgAvJaWf_Zr4dVqhUg9-R1iJJ4UG6oTmUbWV4nMfN7ONC48wFDpPMhfPjoR-EQ3-QmbKU7Z-rJq0qt8pozSGKdccIP9Fs3EedxOCv-zOZNB4Dr0Nzb3c7JMJjNa4xff6VoHUZOYc0hWpsIfNCoqLfcPihuXLnW0Thv04OC_128YJtaEO7A64ojBIpAQAA"
+ },
+ "cleanRareDepths": {
+  "type": "Abyss Tablet",
+  "uses": 10,
+  "rolls": [
+   {
+    "affix": "Brimming",
+    "label": "increased rare monster count",
+    "min": "25%",
+    "range": "25–35%"
+   },
+   {
+    "affix": "Abounding",
+    "label": "monster rarity",
+    "min": "15%",
+    "range": "15–20%"
+   },
+   {
+    "affix": "of the Depths",
+    "label": "increased chance of Abyssal Depths",
+    "min": "10%",
+    "range": "10–20%"
+   }
+  ],
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA42P3UrEMBBGX0W-67C0ydatufMdvFuWkG6nEmjTmklkS-m7SxShslW8mh9mzplZwNHGxNALxim60UOD6ZqCbXrCKhDniaDx3MzMDy-5GyHQuT5S-FzLA2ZTb9Jgg4vzD7YfffLuLRHWVaB1nIktdGd7ptzK9zD0efk2W99uhecFroUG3abeXV085AWjTk-qrKqilhB4t32ibB2ch5bVjkjsUo7lUT5Wqlb3lPL_FHmSslalKop7SrFDuWTO389OTKkdD1_B-DQ0FMzYmcTEJtBgnXf-dUcnMNjbr97L-gH_G7s4AAIAAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzWrDMBCEX6XMWZT0qlveIbdgxBqty4K9crRSqTF696CUgAvJaWf_Zr4dVqhUg9-R1iJJ4UG6oTmUbWV4nMfN7ONC48wFDpPMhfPjoR-EQ3-QmbKU7Z-rJq0qt8pozSGKdccIP9Fs3EedxOCv-zOZNB4Dr0Nzb3c7JMJjNa4xff6VoHUZOYc0hWpsIfNCoqLfcPihuXLnW0Thv04OC_128YJtaEO7A64ojBIpAQAA"
+ },
+ "connectorAbyss": {
+  "type": "Abyss Tablet",
+  "uses": 10,
+  "rolls": [],
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3VOQWrDMBD8SpizCM1Vt_whN2OEHK3Dgr1ytVKIEfp7UUPBhfa0szO7M1Oh2eeisBVxyxwFFkr3kvy0EJpB3jeCxXXaVU-3zmYYzLxkSt9v_cAd9gNMPnHef3lLlCL8WQitGQTW7hhgZ78odar3Udih_iR7CcfAYWzmX62CAyw2pRLi-T2clHWi5OLsipK6RKtnYXnA4OmXQr3fygJ7-TBY_auDP7qNbWxfEJbJ_y8BAAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzWrDMBCEX6XMWZT0qlveIbdgxBqty4K9crRSqTF696CUgAvJaWf_Zr4dVqhUg9-R1iJJ4UG6oTmUbWV4nMfN7ONC48wFDpPMhfPjoR-EQ3-QmbKU7Z-rJq0qt8pozSGKdccIP9Fs3EedxOCv-zOZNB4Dr0Nzb3c7JMJjNa4xff6VoHUZOYc0hWpsIfNCoqLfcPihuXLnW0Thv04OC_128YJtaEO7A64ojBIpAQAA"
+ },
+ "connectorDig": {
+  "type": "Expedition Tablet",
+  "uses": 10,
+  "rolls": [],
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3VOQQrCMBD8isw5iF5z9wfepIRotrLQbmo2kUrJ3yWKUEFPO7szOzMLNPtcFHZBnDJHgYXSpSR_HgjVID8mgsVhnihwE2yOjcow6HnIlF6_TeVW-womnzg_vgIkShG-FUKtBoG1OQbY3g9K7dRKKexp-cR7CevAU1fNX24BB1hMSiXE7Xs4KeOZkou9K0rqEo2eheUKg7sfCrV-Iwvsfmcw-rmBH9262tUnsuw-LzQBAAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3VOywrCMBD8FZlzEL3m7h94KyWsZCsL7abmIZaSf5coQgU97ezM7sysSJlySbArwpwlKCxIF1SDvMwMi9NjZi9N2p3pMnKGwSBj5vj6aldus29gpCh5-bLWoEXlVhi1GnhJzdHDDjQmblSrk2C79RNP6reBXV_NX22FeFjMiYsP-_dwWqYLRxcGVxInF3kiUdErDO40Fm79JlHY48FgokcDP7r1ta9P5KHl4C4BAAA"
+ },
+ "grandEffect": {
+  "type": "Irradiated Tablet",
+  "uses": 10,
+  "rolls": [
+   {
+    "affix": "of Undertaking",
+    "label": "additional random map modifier",
+    "min": "1",
+    "range": "1"
+   },
+   {
+    "affix": "Challenger’s",
+    "label": "increased monster effectiveness",
+    "min": "10%",
+    "range": "10–15%"
+   }
+  ],
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA32O20rEMBCGX0X-67C0xWrNG3jv3bKE2c1UBtKk5iC7lL67RBEqVq_m_H2zIGXKJUEvCHOW4KGR-FIinR1jVci3maHxHCNZocz27qWOMhRGcZnj523dMpt6k0aKkm8_BD744uWtMNZVwUqqRAs9kktcW_WpBH1cvvXk7VZ4XCAWGnydnVwkH-qB6Yehb7v74REK7-QKV-kkHrrd0ahdRtc89H3TdO3Tb0izQzlVzv9PzomLDYevYHyZzhxNGE1JnEzkicSLf93RKUx0_dN7Wj8Akhiyrb0BAAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzQrCMBCEX0XmHESveQPv3koJK9nKQrup-RFLybtLFKGCnnb2b-ZbkTLlkmBXhDlLUFiQLqgGeZkZFqcYyQtl9rszXUbOMBhkzBxfX-3KbfqNjBQlL1_WGrSo3AqjVgMvqTl62IHGxG3UcBJst37iSf02sOur-btbIR4Wc-Liw_5dnJbpwtGFwZXEyUWeSFT0CoM7jYUb3yQKezwYTPRo4gdbX_v6BPkhISEuAQAA"
+ },
+ "grandRare": {
+  "type": "Irradiated Tablet",
+  "uses": 10,
+  "rolls": [
+   {
+    "affix": "of Undertaking",
+    "label": "additional random map modifier",
+    "min": "1",
+    "range": "1"
+   },
+   {
+    "affix": "Brimming",
+    "label": "increased rare monster count",
+    "min": "25%",
+    "range": "25–35%"
+   }
+  ],
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA32Oy2rDMBBFf6XctQixUxFXf9B9dyGISTQuA7Ls6lESjP-9qKXgEtOVRvM4585ImXJJMDPGKcsYYJD4WiJdPGNRyPeJYfAaIzmhzO7prY4yFHrxmeP3bd2yq_-qjBQl3_8IwhhKkI_CWBYFJ6kSHUxPPnFt1VAJ5jT_6im4tfA0QxwM-DZ5uUre1QOru0437XN3hMIn-cJVOkiAaTY0apNxOL4cGq33XfsAafUG5Vw5_4ecEhc37n4eG8pw4WjH3pbEyUYeSIKE98fMe4WBbrXY9J6XL0lrOjK9AQAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzQrCMBCEX0XmHESveQPv3koJK9nKQrup-RFLybtLFKGCnnb2b-ZbkTLlkmBXhDlLUFiQLqgGeZkZFqcYyQtl9rszXUbOMBhkzBxfX-3KbfqNjBQlL1_WGrSo3AqjVgMvqTl62IHGxG3UcBJst37iSf02sOur-btbIR4Wc-Liw_5dnJbpwtGFwZXEyUWeSFT0CoM7jYUb3yQKezwYTPRo4gdbX_v6BPkhISEuAQAA"
+ },
+ "grandItem": {
+  "type": "Irradiated Tablet",
+  "uses": 10,
+  "rolls": [
+   {
+    "affix": "of Undertaking",
+    "label": "additional random map modifier",
+    "min": "1",
+    "range": "1"
+   },
+   {
+    "affix": "Collector’s",
+    "label": "item rarity",
+    "min": "8%",
+    "range": "8–12%"
+   }
+  ],
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA32Oy2rDMBBFf6XctQiOmzSq_qD77kIQk2hcBmzJ1SMkGP97UUvBJaYrjeZxzp2QMuWSYCaEMUvwMEh8KZHOPWNWyPeRYfAWIzmhzO7pvY4yFDrpM8fv27plF_9FGSlKvv8R-OCLl8_CmGcFJ6kSHUxHfeLaqqESzHH61ZN3S-FxgjgY8G3s5SJ5Uw_sXuv9tt3pAxSu1Beu0kE8zHZFo1YZ7XPz0jStPrw-QPQK5FQx_2ccExcXNj-P9WU4c7ShsyVxspEHEi_-4zFyozDQrRar3tP8BU7li_C8AQAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzQrCMBCEX0XmHESveQPv3koJK9nKQrup-RFLybtLFKGCnnb2b-ZbkTLlkmBXhDlLUFiQLqgGeZkZFqcYyQtl9rszXUbOMBhkzBxfX-3KbfqNjBQlL1_WGrSo3AqjVgMvqTl62IHGxG3UcBJst37iSf02sOur-btbIR4Wc-Liw_5dnJbpwtGFwZXEyUWeSFT0CoM7jYUb3yQKezwYTPRo4gdbX_v6BPkhISEuAQAA"
+ },
+ "grandCheap": {
+  "type": "Irradiated Tablet",
+  "uses": 10,
+  "rolls": [
+   {
+    "affix": "Collector’s",
+    "label": "item rarity",
+    "min": "8%",
+    "range": "8–12%"
+   }
+  ],
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA4WO3UoDMRCFX0XOdShrBVvzBt57V0qYNrMykJ2s-ZGWJe9eoggrFryaMz_nfLMgFyo1wy6Ic5GosMh8rolOgdEMynVmWLymRF6osH9466sCg1FC4fTl7Vdu1a9koiTl-gugUavKR2W0ZuAl90QPO1LI3Ef9qQx7WH7wpH4NPCwQDwu-zEHOUjbd4LZPw_MwbPe7Fxh8UqjcqZMo7P4O59jMf_lz5urj5rs4rdOJk4ujq5mzSzyRqOj7H9rjYDDRpYu73GO7Aeb7Ofp4AQAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzQrCMBCEX0XmHESveQPv3koJK9nKQrup-RFLybtLFKGCnnb2b-ZbkTLlkmBXhDlLUFiQLqgGeZkZFqcYyQtl9rszXUbOMBhkzBxfX-3KbfqNjBQlL1_WGrSo3AqjVgMvqTl62IHGxG3UcBJst37iSf02sOur-btbIR4Wc-Liw_5dnJbpwtGFwZXEyUWeSFT0CoM7jYUb3yQKezwYTPRo4gdbX_v6BPkhISEuAQAA"
+ },
+ "grandTravel": {
+  "type": "Irradiated Tablet",
+  "uses": 10,
+  "rolls": [
+   {
+    "affix": "Challenger’s",
+    "label": "increased monster effectiveness",
+    "min": "10%",
+    "range": "10–15%"
+   }
+  ],
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA4XOzWoCMRAH8Fcp_3OQVbDQvEHvvYmE0cyWgWyyzSSiLHn3EqWwBUtPme9fFmihUhV2QZqLpAgL5XPNdAqMZlBuM8PiPWfyQoX9y0dvFRiMEgrn-26fcqt8FWbKUm6_gJhijfJVGa0ZeNF-0cOOFJR7qX9KYQ_LD0_Rr8HDAvGw4Osc5Cxl0xfcbnjd74dht32DwYVC5a5OEmG3wxPo2Mx_wKxcfdo8HhfrdOLs0uiqsrrME0mU-PmEM5jo-qd7bN9WgbV1eQEAAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzQrCMBCEX0XmHESveQPv3koJK9nKQrup-RFLybtLFKGCnnb2b-ZbkTLlkmBXhDlLUFiQLqgGeZkZFqcYyQtl9rszXUbOMBhkzBxfX-3KbfqNjBQlL1_WGrSo3AqjVgMvqTl62IHGxG3UcBJst37iSf02sOur-btbIR4Wc-Liw_5dnJbpwtGFwZXEyUWeSFT0CoM7jYUb3yQKezwYTPRo4gdbX_v6BPkhISEuAQAA"
+ },
  "scouting": {
   "type": "Delirium Tablet",
   "uses": 10,
   "rolls": [],
   "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3VOQWoEMQz7StE5lO015z6ht2UI2cZTDIkzG8ely5C_l7QUprB7sizZknZoj90UfkfdOleBh9K7tXjJhOHQbxvB45UyN7by9DaFDoeVc6f28zlvwmE_wBYb99s_e6liwlcjjOGQWKdjgl9jVprUrKTw5_0vPEo6Bp6X4R5qOzjBY1OyVJ9_RxArF2qhrsGUNDQqkYXlAw6fMRvNfoUF_uXkUOLXBHe6LWMZ3wDnr-cyAQAA",
   "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzWrDMBCEX6XMWYTmqnMfoTdjxAatw4K0cvUTaozePaih4EBy2tm_mW9HqVRbgd2R1ipJYUG6oRvUbWVYfHGQLC1-fNMlcIXBIqFy_vsZN-7QH2SmLHV7MtakTeWnMXo38FKGo4ddKBQeowFTYKf9P5zUHwOnuZu3ux3iYbEWbj6dHsVpixfOLi2uFS4ucyRR0SsMbhQaD74oCnv-NIj0O8QLtrnP_Q7eAp9ULAEAAA"
+ },
+ "citadelExtra": {
+  "type": "Irradiated Tablet",
+  "uses": 10,
+  "rolls": [
+   {
+    "affix": "of Undertaking",
+    "label": "additional random map modifier",
+    "min": "1",
+    "range": "1"
+   }
+  ],
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA4WOzWoDMQyEX6XM2YSmJGTxG_TeWwhGibVF4LW3tlwSFr97cUphSwM9afQz82lBUdJaYBekWSVFWBS-1EznwGgGepsZFq85kxdS9k9vfaUwGCUo57u3X7lVv5KZsujtFyCmWKN8VEZrBl5KT_SwI4XCfdSfKrDH5QdP0a-BxwXiYcHXOchFdNMNbj8M--3LbjjA4JNC5Q6dJMJuH2BOzfwXPxeuPm2-i4t1OnN2aXS1cHGZJ5Io8f0v7dlgomsXD7mn9gVFQoP7dwEAAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzQrCMBCEX0XmHESveQPv3koJK9nKQrup-RFLybtLFKGCnnb2b-ZbkTLlkmBXhDlLUFiQLqgGeZkZFqcYyQtl9rszXUbOMBhkzBxfX-3KbfqNjBQlL1_WGrSo3AqjVgMvqTl62IHGxG3UcBJst37iSf02sOur-btbIR4Wc-Liw_5dnJbpwtGFwZXEyUWeSFT0CoM7jYUb3yQKezwYTPRo4gdbX_v6BPkhISEuAQAA"
  },
  "way15": {
   "type": "Waystone (Tier 15)",
@@ -158,6 +448,32 @@ const SHOP={
   ],
   "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA32O0WrDMAxFf2XcZ1PSNBmb3_YPeyvFOI0yBI6dWvZoCPn34Y1BxrI9SbpI52iBJJuyQC8IU-LgoSF0zdF2jrAqpHkiaLx0s8jDa0kTFAZ2ieLnWVkwm3nTRhs5zT_YPvjs-ZYJ66rQsxRiDz1YJ1Si8o9An5dvs_X9VnhewD006D45vnI6lANTN6fTU9W0DRTerctUpCN76HpHo_YZ1WPbVlV9fP4FOVY7lEvh_P_kJJT7cPgqxuexo2jCYLKQmEijZc_-bUenMNr7n97L-gHZShiAuAEAAA",
   "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzWrDMBCEX6XMWZT0qlveIbdgxBqty4K9crRSqTF696CUgAvJaWf_Zr4dVqhUg9-R1iJJ4UG6oTmUbWV4nMfN7ONC48wFDpPMhfPjoR-EQ3-QmbKU7Z-rJq0qt8pozSGKdccIP9Fs3EedxOCv-zOZNB4Dr0Nzb3c7JMJjNa4xff6VoHUZOYc0hWpsIfNCoqLfcPihuXLnW0Thv04OC_128YJtaEO7A64ojBIpAQAA"
+ },
+ "nukeBreachJuiced": {
+  "type": "Breach Tablet",
+  "uses": 10,
+  "rolls": [
+   {
+    "affix": "Challenger’s",
+    "label": "increased monster effectiveness",
+    "min": "10%",
+    "range": "10–15%"
+   },
+   {
+    "affix": "of the Hand",
+    "label": "increased effectiveness of rare Breach monsters",
+    "min": "15%",
+    "range": "5–20%"
+   },
+   {
+    "affix": "of the Invasion",
+    "label": "additional rares on stabilising an Unstable Breach",
+    "min": "2",
+    "range": "1–2"
+   }
+  ],
+  "target": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA42Q3WrDMAyFX2Wca1PyszSNL_sMuyvBuImyCRI7889oCXn34Y1BxrKxK0kH6TuSFvigQ_SQC-wc2BpIeOqi09eRsAqE-0yQODvS3cvDU5IDBAYeA7mPudShNvUmddpxuH-DG2ui4ddIWFeBnn0i9pCDHj0lKS3kIS_Ll7U2_dbwsoB7SNBtHrnjcEgDqsiOVZVlRd5A4E2PkZLrxAYyz3aMxD7l1FRlfXqsdyjVvyllfSyavMzK6gel2IG0CfP3rbOn2NvDZ1AmTldyyg4qevLK0aTZsHneuVxg0rdfXtCu7foOMDvKpwACAAA",
+  "base": "https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/H4sIAAAAAAACA3WOzYrCQBCEX0XqPIhe5-gz7C2EoXU6a0PSE-dHDGHefZkVIYKeuvqv6luRMuWSYFeEOUtQWJAuqAZ5mRkWp8h0ue5-6DxyhsEgY-b4_9Eu3KbfyEhR8vJmq0GLyq0wajXwkpqjhx1oTNxGDSXBdusrmtRvA7u-mq-7FeJhMScuPuyfxWmZzhxdGFxJnFzkiURFf2Fwp7Fw45tEYY8Hg4keTXxg62tf_wA8ucRZKgEAAA"
  },
  "nukeBreach": {
   "type": "Breach Tablet",

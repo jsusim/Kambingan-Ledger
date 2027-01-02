@@ -52,7 +52,20 @@ static hkFrame *makeFrame(void) {
     memcpy(f->bytes,"test",4);
     return f;
 }
+static int notified;
+BOOL Shell_NotifyIconW(DWORD mode,hkNotify *notice) {
+    assert(mode==1&&notice!=&hkTray&&notice->size==sizeof(*notice));
+    assert(notice->window==hkTray.window&&notice->id==1);
+    assert(notice->flags==0x10&&notice->infoFlags==0x91);
+    assert(notice->infoTitle[0]=='K'&&notice->info[0]=='A');
+    ++notified;
+    return 1;
+}
 int main(void) {
+    hkTray.window=(HWND)1;hkTray.id=1;hkTray.flags=7;
+    hkReleaseNotice();
+    assert(notified==1&&hkTray.flags==7&&!hkTray.info[0]);
+    memset(&hkTray,0,sizeof(hkTray));
     hkBound=1;
     hotRoute(1,"/hotkey",NULL);
     assert(status==200);

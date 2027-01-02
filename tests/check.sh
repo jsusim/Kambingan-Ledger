@@ -15,6 +15,9 @@ node tests/guide-sync.mjs
 node tests/backups.mjs
 node tests/pause.mjs
 node tests/v13.mjs
+node tests/smart-header.mjs
+node tests/grid-noise.mjs
+node tests/custom-match.mjs
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 for suite in storage hotkey market-network webhook community-net server ollama research; do

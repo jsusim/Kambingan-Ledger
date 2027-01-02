@@ -12,6 +12,18 @@ const shot=(minute,div,jack=0)=>({id:'shot'+minute,t:minute*m,tab:'Currency',via
 const run=()=>({id:'run',title:'One',strategy:'abyss',frames:[shot(70,15,1),shot(10,3)],frozen:{rare:{div:30,source:'Test'}},costs:2,maps:2,adjust:0})
 const s=run(),original=summary(s)
 assert.equal(original.rate,40)
+for(const [div,gain] of [[4.99,0],[5,5],[5.01,5.01]]){
+ const test=run()
+ test.frozen.rare.div=div
+ const report=summary(test),split=breakdown(test,report)
+ assert.equal(split.jackpotDiv,5)
+ assert.equal(split.jackpotGains,gain)
+ assert.equal(split.raw,12)
+ assert.equal(breakdown(test,report,25).jackpotGains,0)
+ assert.match(csv(test,report),/"Jackpot threshold per item in div",5/)
+ assert.match(discord.format(test,report),/≥ 5 div each/)
+ assert.match(reports.pace(test,report),/at least 5 div each/)
+}
 assert.equal(original.activeRate,40)
 assert.equal(original.activeMs,60*m)
 assert.equal(clock.valid(s,true),true)

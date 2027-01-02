@@ -1,6 +1,7 @@
 .klToolbar{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px 20px;padding:12px 0 0}
 .klToolbar button.link{color:var(--sub);font-size:.84rem}
 .klToolbar button.link:hover{color:var(--accent)}
+.klToolbar button.link.klNewRelease{color:var(--accent);font-weight:700;background:#132c2d;border:1px solid #376258;border-radius:9px;padding:6px 12px}
 main.shell .title{padding-top:16px}
 .klBanner,.klVerify{padding:14px 18px;border:1px solid #376258;border-radius:12px;margin:14px auto;background:#132c2d}
 .klBanner{display:flex;justify-content:space-between;flex-wrap:wrap;align-items:center;gap:15px}

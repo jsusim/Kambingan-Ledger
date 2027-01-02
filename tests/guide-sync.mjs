@@ -6,7 +6,11 @@ import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
 
 execFileSync(process.execPath,[fileURLToPath(new URL('../data/build-guides.mjs',import.meta.url)),'--check'])
-const file=JSON.parse(fs.readFileSync(new URL('../data/strategy-guide.json',import.meta.url)))
+const readGuide=name=>JSON.parse(fs.readFileSync(new URL('../data/'+name,import.meta.url)))
+const file=readGuide('strategy-guide-v1.4.json')
+const legacy=readGuide('strategy-guide.json')
+assert.equal(Object.keys(legacy.routes).length,15)
+assert.ok(Object.keys(legacy.routes).every(id=>Object.hasOwn(file.routes,id)))
 const read=name=>fs.readFileSync(new URL('../web/'+name+'.js',import.meta.url),'utf8')
 const store={'data':{history:[{title:'Untouched'}]},'strategy-prefs':{pace:'fast'}}
 const old=JSON.stringify(store)
@@ -32,13 +36,42 @@ function boot(){
  })
  const run=js=>vm.runInContext(js,ctx)
  for(const name of ['prices','ledger','trade-links','waystone-links','routes','special-farms','route-notes',
-  'analytics','community-samples','forecast','setup-table','guide-sync','market-local'])run(read(name))
+  'analytics','community-samples','forecast','encounters','setup-table','guide-sync','market-local'])run(read(name))
  return {ctx,...run('({S:GuideSync,G:GuideForecast,T:SetupTable,all:[...ROUTES,...SPECIAL_ROUTES],market:{rates:{...START_RATES},checked:Date.now()},SHOP,STONE_PRESETS,STONE_BY_GUIDE,STONE_ALTERNATES,slug,desktopPrices})')}
 }
 const {ctx,S,G,T,all,market,SHOP,STONE_PRESETS,STONE_BY_GUIDE,STONE_ALTERNATES,slug,desktopPrices}=boot()
 const route=id=>all.find(r=>r.id===id)
 const calc=(id,opts={})=>G.calculate(route(id),market,{},[],opts)
-assert.equal(S.status().count,15)
+assert.equal(S.status().count,22)
+assert.equal(G.cutoff(),5)
+assert.match(G.cutoffPicker(),/value="5" selected>5\+ Div/)
+for(const threshold of [5,10,15,25,50,0,null]){
+ store['guide-forecast-v1']={threshold}
+ assert.equal(boot().G.cutoff(),threshold||5)
+}
+delete store['guide-forecast-v1']
+const unsplit={gross:12,jackpot:6}
+assert.equal(calc('abyss',unsplit).regularGross,null)
+assert.equal(calc('abyss',{...unsplit,threshold:25}).regularGross,6)
+assert.equal(calc('abyss',{...unsplit,splitAt:5}).regularGross,6)
+assert.equal(calc('abyss',{...unsplit,splitAt:25}).regularGross,null)
+const scouting={push:0,loot:12,lootJackpot:6}
+assert.equal(G.bank(market,calc('grand-mirror'),scouting).regularIncome,null)
+assert.equal(G.bank(market,calc('grand-mirror',{threshold:25}),scouting).regularIncome,6)
+assert.equal(G.bank(market,calc('grand-mirror'),{...scouting,splitAt:5}).regularIncome,6)
+const thresholdBasket={maps:1,loot:{'Divine Orb':5,'Extra':1,'Common':3}}
+const thresholdMarket={...market,rates:{...market.rates,extra:{div:5,source:'Test'},common:{div:4.99,source:'Test'}}}
+const testRate=opts=>G.calculate(route('abyss'),thresholdMarket,{},[],{basket:thresholdBasket,...opts})
+assert.equal(testRate({}).itemized.jackpot,5)
+assert.equal(testRate({consistent:true}).gross,5+3*4.99)
+assert.equal(testRate({threshold:10}).itemized.jackpot,0)
+assert.ok(file.revision>=42)
+assert.equal(new Set(all.map(r=>r.id)).size,22)
+assert.equal(new Set(T.matches('All','').map(x=>x.id)).size,45)
+assert.equal(T.matches('City Breach','').length,2)
+assert.ok(T.matches('Standard','Cleansed Fracturing').some(x=>x.id==='abyss-cleansed'))
+assert.match(T.briefing(route('abyss')),/data-plan="abyss-mirrors"/)
+assert.match(T.briefing(route('breach')),/data-plan="city-catalysts-budget"/)
 assert.equal(S.status().source,'Bundled')
 assert.equal(S.status().revision,file.revision)
 assert.equal(calls,0)
@@ -55,6 +88,7 @@ for(const edit of [
  p=>p.date='2050-04-01',p=>p.date='2026-12-31',p=>p.revision='39',p=>p.revision-=2,
  p=>p.routes.abyss.prep='<img src=x>',p=>p.routes.mainland.prep='Use T1 maps.',p=>p.routes.abyss.targets='Roll tier 1 waystones.',p=>p.routes.breach.priority='https://example.invalid',
  p=>p.routes.abyss.goal='X'.repeat(513),p=>p.routes.castle.goal='hidden\u202equality',
+ p=>delete p.routes['city-catalysts-budget'],p=>delete p.routes['abyss-mirrors'],
  p=>delete p.routes.breach,p=>p.routes.abyss.url='external',p=>p.routes.extra={},
  p=>p.samples.abyss.loot['Divine Orb']=999999,p=>p.samples.abyss.gross=20,
  p=>delete p.samples.hive.bosses,p=>p.samples.city.loot.unknown=1,p=>p.samples.city.maps=5,
@@ -65,7 +99,7 @@ for(const edit of [
  assert.equal(out.ok,false,String(edit))
  assert.equal(out.revision,file.revision)
 }
-for(remote of [null,new Response('',{status:404}),'{',JSON.stringify(next)+' '.repeat(65536)]){
+for(remote of [legacy,null,new Response('',{status:404}),'{',JSON.stringify(next)+' '.repeat(65536)]){
  const out=await S.refresh()
  assert.equal(out.ok,false)
  assert.equal(out.revision,file.revision)
@@ -123,6 +157,26 @@ const decode=url=>{
  assert.ok(url.startsWith('https://pathofexile2.com/trade/search/poe2/Conquerors%20of%20Wraeclast/'))
  return JSON.parse(gunzipSync(Buffer.from(url.split('/').at(-1),'base64url')))
 }
+for(const [name,offer] of Object.entries(SHOP)){
+ if(!offer.type.endsWith('Tablet'))continue
+ const uses=['Clear Skies','Wraeclast Besieged'].includes(offer.name)?5:offer.name?1:10
+ for(const url of [offer.target,offer.base]){
+  const rows=decode(url).stats.flatMap(g=>g.filters).filter(x=>x.id==='pseudo.pseudo_number_of_uses_remaining')
+  assert.equal(rows.length,1,name)
+  assert.equal(rows[0].disabled,false,name)
+  assert.deepEqual(rows[0].value,{min:uses,max:uses},name)
+ }
+}
+const way=id=>decode(STONE_PRESETS[STONE_BY_GUIDE[id]].target)
+assert.deepEqual(way('city-catalysts').stats[0].filters[0].value,{min:7,max:8})
+assert.equal(way('abyss-cleansed').filters.map_filters.filters.map_rare_monsters.min,30)
+assert.equal(way('abyss-mirrors').filters.map_filters.filters.map_iir.min,38)
+assert.equal(way('nuke-breach-juiced').filters.map_filters.filters.map_iir.min,25)
+const rolls=k=>decode(SHOP[k].target).stats[0].filters.map(x=>[x.id,x.value?.min])
+assert.deepEqual(rolls('catBlood'),[['explicit.stat_2778285247',50],['explicit.stat_472809816',40]])
+assert.deepEqual(rolls('catRares'),[['explicit.stat_3762913035',2],['explicit.stat_472809816',40]])
+assert.deepEqual(rolls('pitRewards'),[['explicit.stat_2722831300',18],['explicit.stat_4256531808',undefined]])
+assert.deepEqual(rolls('fracturingMirrors'),[['explicit.stat_551040294',30]])
 for(const id of ['digExile','breachExile','irradiatedExile']){
  const item=SHOP[id]
  for(const link of ['target','exileOnly']){
@@ -183,4 +237,66 @@ assert.equal(total.minutes,hilda.minutes+bank.minutes/bank.payouts)
 assert.ok(Number.isFinite(total.withHourly)&&Number.isFinite(total.withoutHourly))
 ctx.market=market
 assert.match(G.board(),/Untimed City loot estimate/)
-console.log('Guide sync passed • offline pack, validation, rollback, matched counts, trade filters, Exiled prices, City rankings and Grand Mirror.')
+
+// A cheap family quote cannot stand in for a full set of specialty rolls.
+// Use separate, deterministic quotes for the two Catalyst shopping lists.
+const near=(value,target)=>assert.ok(Number.isFinite(value)&&Math.abs(value-target)<1e-8,value+' vs '+target)
+const fresh=div=>({uses:10,div,source:'Synthetic',time:new Date().toISOString()})
+const variants=['city-catalysts','city-catalysts-budget','abyss-cleansed','abyss-mirrors','nuke-breach-juiced']
+const generic={'breach-tablet':fresh(.01),'abyss-tablet':fresh(.01),'delirium-tablet':fresh(.01)}
+const prices={catBlood:5,catRares:4,catBloodBudget:4,catGifts:2,catRareBudget:3,cleanRare:3,pitRewards:3,fracturingMirrors:8,nukeBreachJuiced:7}
+Object.assign(market.fullTablets,generic,Object.fromEntries(Object.entries(prices).map(([k,v])=>[k,fresh(v)])))
+for(const id of variants){
+ const r=route(id)
+ for(const [,key] of r.slots){
+  const short={...market.fullTablets,[key]:{uses:9,div:.01}}
+  for(const fullTablets of [short,generic]){
+   const m=G.calculate(r,{...market,fullTablets},{},[],{gross:4,minutes:6,extra:0})
+   assert.equal(m.cost,null,key)
+   assert.equal(m.hourly,null,key)
+  }
+ }
+ const a=calc(id,{minutes:5,extra:.1,gross:5,fog:true})
+ const projected=G.project(a,bank)
+ assert.equal(projected.use,id==='nuke-breach-juiced')
+ near(projected.setupTime,projected.use?bank.minutes/bank.payouts:0)
+ near(projected.setupCost,projected.use?bank.cost/bank.payouts:0)
+ near(projected.hourly,(projected.gross-projected.cost)*60/projected.minutes)
+}
+const full=calc('city-catalysts')
+assert.equal(full.itemized.maps,20)
+assert.equal(full.itemized.drops.length,44)
+assert.ok(!full.itemized.drops.some(x=>/Wombgift|Hiveblood/.test(x.name)))
+near(full.itemized.raw,15/20)
+near(full.tablets,1.7)
+near(calc('city-catalysts-budget').tablets,1.1)
+assert.equal(full.minutes,null)
+assert.equal(full.partial,true)
+assert.equal(full.cost,null)
+assert.equal(calc('city-catalysts',{minutes:6}).hourly,null)
+assert.equal(calc('city-catalysts',{extra:.1}).hourly,null)
+assert.equal(calc('city-catalysts-budget',{extra:.1,minutes:6}).gross,null)
+assert.equal(calc('abyss-cleansed').gross,null)
+assert.equal(calc('abyss-cleansed').minutes,null)
+near(calc('abyss-cleansed').tablets,.9)
+near(calc('abyss-mirrors').minutes,64/14)
+near(calc('abyss-mirrors').tablets,1.4)
+assert.equal(calc('abyss-mirrors').gross,null)
+near(calc('nuke-breach-juiced').tablets,2.1)
+assert.equal(calc('nuke-breach-juiced').partial,true)
+for(const id of ['city-catalysts','abyss','city-expedition']){
+ for(const name of calc(id).itemized.unpriced)market.rates[slug(name)]={div:.01,source:'Fixture'}
+}
+market.rates['omen-of-light']={div:30,source:'Fixture'}
+const lit=calc('abyss',{threshold:25})
+near(lit.withHourly-lit.withoutHourly,30*file.samples.abyss.loot['Omen of Light']/file.samples.abyss.maps*60/lit.minutes)
+market.rates['omen-of-light'].div=20
+const panel=id=>G.panel(route(id))
+assert.match(panel('city-catalysts'),/Gross \/ City/)
+assert.match(panel('city-catalysts'),/164 gifts and 91,000 Hiveblood/)
+assert.doesNotMatch(panel('city-catalysts-budget'),/Gross \/ City/)
+assert.match(panel('abyss'),/five per 100 gives/)
+assert.match(panel('city-expedition'),/20 scouting maps/)
+assert.equal(G.projections().length,21)
+assert.equal(JSON.stringify(store),old)
+console.log('Guide sync passed • 22 guides, 45 setups, legacy isolation, matched counts, full-use pricing, City Breach, Abyss and Grand Mirror.')

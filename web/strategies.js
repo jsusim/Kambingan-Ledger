@@ -122,6 +122,88 @@ const StrategyUI=(()=>{
   hideouts:'M2 11l10-8 10 8M5 10v11h5v-7h4v7h5V10',
   castle:'M3 3v6l2 2v10h14V11l2-2V3h-4v3h-3V3h-4v3H7V3ZM10 21v-5a2 2 0 0 1 4 0v5'}
  const icon=(id,size=24)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.5" fill="none"><path d="${drawings[id]}"/></svg>`
+
+ // All rune orders describe a single offered Runeshape. The blast order
+ // below instead compares whole Remnants and their highlighted carry.
+ const divine=['Death','Soul','Power','Life','Vision','Celestial','Toxic','Prismatic','Tidal']
+ const runeRecipes=[
+  ['1 Divine Orb',divine.slice(0,4)],['2 Divine Orbs',divine.slice(0,5)],
+  ['3 Divine Orbs',divine.slice(0,6)],['10 Divine Orbs',divine],
+  ['Perfect Flux',['Wisdom','Opulent','Oath','Life','Power','Time','Celestial','Lightning']],
+  ['Mirror of Kalandra',['Power','Opulent','Time','Oath','Death','Soul','Bond','Earth','Stone']],
+  ['Hinekora’s Lock',['Opulent','Power','Ward','Rebirth','Bond','Life','Time','Death','Bond']]
+ ]
+ let recipeFilter='all'
+ function runeshapes(which){
+  const rows=runeRecipes.filter(([,r])=>which==='all'||String(r.length)===which)
+  return rows.map(([reward,runes])=>`<div class="geRecipe">
+   <div><b>${reward}</b><small>${runes.length} slots · ${runes.length-1} waves</small></div>
+   <div class="geRunes">${runes.map((name,i)=>`<span><i>${i+1}</i>${name}</span>`).join('')}</div></div>`).join('')
+ }
+ function islands(r){
+  const chain=r.id==='grand-chain'
+  const path=chain?[
+   ['Scout','Mark your best 7–9 slot finish before you spend a charge.'],
+   ['Open','Take a gold-framed Opulent, even on a short recipe.'],
+   ['Build','Link Power, then a new Death or Bond. Fill gaps with flags.'],
+   ['Finish','Hit the longest safe Remnants with every carry active.']
+  ]:[
+   ['Scout','Find gold currency icons, then count how many are close together.'],
+   ['Cover','Place for explosive range and reach the densest cluster first.'],
+   ['Collect','Fit a nearby guaranteed reward if it costs little time.'],
+   ['Move on','Open the chests. Skip isolated packs and slow side areas.']
+  ]
+  return `<section class="panel geGuide" aria-label="Grand Expedition field guide">
+   <div class="eyebrow">${chain?'Timed run · 127% character rarity':'Low cost · two Logbooks and two free reveals'}</div>
+   <h2>${chain?'Reported 44.9 Div/h before rerolls':'23 raw Divines in just over five hours'}</h2>
+   <p>${chain?'efrything recorded 411.5 Div in loot over about 7 h 15 min, including one Perfect Flux. Subtract 68 Div for tablets, 17 for waystones and 1 for books. The 45 islands and 22 crossings share that clock. Total Liquid Verisium spend is unknown. The live estimate below reprices only itemised drops.':'A chest run also found one Perfect Flux. The player did not report map count or total waystone and Alchemy costs. Use this as a low-spend route and time your own islands before comparing net returns.'}</p>
+   <div class="geFlow">${path.map(([label,p],i)=>`<div><b>${i+1} · ${label}</b><p>${p}</p></div>`).join('')}</div>
+   <details ${chain?'':'open'}><summary>Choose the island and the rolls</summary>
+    <p><b>Before spending a Logbook</b> · Look for three rumours and a short path between flame icons. Check the region preview for the best overlap. A single useful island close by may beat two separated by long crossings.</p>
+    <div class="gePairs">
+     <div><b>Runic chains</b><p><strong>Fallen stars…</strong> leads to Moor of Fallen Skies. Look for all Remnants at 5, 6 or 7 minimum slots. Next, prefer an extra 7–9 slot Remnant, 1–3 additional Remnants or duplicated Runic Monsters. Save an all-seven island until you can finish long waves.</p></div>
+     <div><b>Currency chests</b><p>Look for 15–25% chance of double items in excavated chests, 8–16 extra chest markers, then 25–50% explosive radius, placement range or additional explosives. Gold marks a rarer reward. Check the currency symbol as well.</p></div>
+    </div>
+    <p><b>Other good stops</b> · Sulphite! leads to Scorched Cay for rarity. Endless Cliffs leads to Craggy Peninsula for rarity and Rogue Exiles. At Unknown ruins… in Exhumed Ruins, hit all three marked leylines to reveal another region for free. Take the detour only if the reveal saves time.</p>
+    <p><b>Skip for this farm</b> · All That Glitters targets gold. Almost Paradise targets XP. Save boss rumours for quest progress or a separate boss run.</p>
+    <p class="small">${refs(['seaRoute','islandMods','islandPaths'])}</p>
+   </details>
+   <details ${chain?'open':''}><summary>Rune chaining · a worked blast order</summary>
+    <p>${chain?'':'Switch Double or Nothing back to adding modifiers before trying this. '}Scout with all your charges available, usually 15 or more. Open each Remnant and inspect the reward, slot count and <strong>gold border</strong>. A purple rune alone does not tell you what carries forward.</p>
+    <ol class="routeSteps">
+     <li><b>Anchor the end.</b> Mark the biggest safe Remnants and any valuable guaranteed reward. Work backwards to a reachable opening. Plan around the placement range, then lay explosives from the detonator outwards.</li>
+     <li><b>Start with value that spreads.</b> For example, take a four-slot Remnant with framed Opulent before a seven-slot one with an unframed Opulent. The first improves later monster drops. The second benefits from what you already built.</li>
+     <li><b>Add a new effect.</b> Connect a five-slot framed Power to strengthen other modifiers, then framed Death for merges or Bond for rare modifier transfers. Each distinct carry matters. A second identical carry adds no extra stack. Time can return monsters at higher rarity, Oath adds allies and Rebirth can add kills at the cost of time.</li>
+     <li><b>Spend the build-up.</b> Put the seven-slot Remnant next, then an eight or nine. Cover double red flags and reward markers on the way. Effects start with the triggering blast and continue forward. If two Remnants overlap, separate the key opener from the payoff so the order is clear.</li>
+     <li><b>Check the last charge.</b> Confirm every intended marker is highlighted, especially guaranteed rewards. Reposition wasted blasts before firing. Return to the detonator, clear waves and backtrack for unopened chests.</li>
+    </ol>
+    <div class="geNote"><b>Why the order pays</b><p>Wave one uses inscriptions 1 and 2. Each later inscription adds a wave and a modifier from left to right. Seven slots give six waves. Gaining Traction adds 50% monster rarity per completed Remnant. With the quantity option on Calculated Investment, ten active Runic Modifiers grant 10% increased monster item quantity. These bonuses do not multiply a fixed recipe payout.</p></div>
+    <p class="small">${refs(['chainRules','grandTree','seaRoute','carryKR','carryRU'])}</p>
+   </details>
+   <details><summary>Keep, reroll or skip · protecting your profit</summary>
+    <p><b>Keep</b> · Protect an offered reward worth at least a Divine, a useful framed carry near the start or a large Remnant near the end. If Opulent is missing, start with Power or another distinct useful effect. Avoid using several charges just to reach a duplicate.</p>
+    <p><b>Reroll once</b> · Feeling Lucky? unlocks Liquid Verisium at Farrow. Rerolling replaces the runes, slot count and recipe while respecting area minimums. The timed player rerolled three-slot offers. A more expensive approach includes weak four- and five-slot openers with no useful carry. Record the spend separately and keep a batch cap.</p>
+    <p><b>Skip</b> · Check the entire chain for build conflicts. Bloodletting can block leech. Vision can reflect curses. Tempest prevents Shock and Chill. Protective can force a ranged build inside a shield. Leave out a harmful early carry if it risks the rest of the island.</p>
+    <p><b>Budget rule</b> · Spend zero Liquid Verisium. A fixed currency chest is unaffected by monster rarity. Leave the long chain for another run.</p>
+    <p class="small">${refs(['runeRisks','grandRun','grandBudget'])}</p>
+   </details>
+   <details><summary>Runeshape lookup · Divines, Perfect Flux, Mirror and Lock</summary>
+    <p>Read left to right <b>inside one Remnant</b> in a level 70+ area. Match unlocked recipes to the available inscriptions and confirm the reward in game. Carrying runes between blasts cannot assemble a recipe. A nine-slot offer alone guarantees nothing.</p>
+    <div class="gePicker" role="group" aria-label="Filter by number of rune slots">${['all','4','5','6','8','9'].map(n=>`<button type="button" data-ge-slots="${n}" aria-pressed="${recipeFilter===n}">${n==='all'?'All recipes':n+' slots'}</button>`).join('')}</div>
+    <div id="geMatches" aria-live="polite">${runeshapes(recipeFilter)}</div>
+    <p class="small">The Lock recipe needs Bond twice, in positions 5 and 9. The duplicate carry rule only applies between Remnants. ${refs(['runeBook'])}</p>
+   </details>
+   <details><summary>Atlas unlocks and travel supplies</summary>
+    <p>Take The Quest Continues for +1 area level and up to three Grand Expedition modifiers. Use Gaining Traction for long chains. Double or Nothing can add a second carry with 25% chance, keep one, or turn transfers off. Verify the selected option when switching routes.</p>
+    <p>${chain?'For ten islands reserve one full set of three different premium tablets. At the sample pace allow roughly five T15 crossings and two to three paid reveals. For the travel set use cheaper 10/10 Irradiated Tablets with no need to pay for a random modifier.':'Use a white T15 on each connection. Alch only the payout islands. Use the free reveal from Exhumed Ruins when available. Keep the cost of travel in the session even if no island pays out.'}</p>
+    ${!chain?`<p><b>Optional travel variant</b> · For a cluster of two or three islands, try one fresh Expedition Tablet and one fresh Abyss Tablet on ordinary T15 crossings. Roll 3–5 safe modifiers and confirm two open slots first. Take only profitable Remnants and pits on the way to the boss. Drop Abyss if it slows you down. Keep the payout islands tablet-free.</p>
+    <div class="hl">${external(SHOP.connectorDig.target,'Expedition · 10/10','buy')} ${external(SHOP.connectorAbyss.target,'Abyss · 10/10','buy')}</div>
+    <p class="small">Include rolling costs and one charge from each tablet per crossing in Other Div / island. Count travel time once. ${refs(['krTravel'])}</p>`:''}
+    ${chain?`<div class="hl">${external(SHOP.grandTravel.target,'Travel · 10%+ effectiveness','buy')} ${external(SHOP.grandCheap.target,'Travel · 8%+ item rarity','buy')}</div>`:''}
+    <p class="small">${refs(chain?['grandCosts','grandRun','passives']:['grandBudget','passives'])}</p>
+   </details>
+  </section>`
+ }
  function detail(r,fit){
   const special=!!r.tab,sectionInfo=FARM_SECTIONS[r.tab]
   const revised=Community.revise(r,GuideSync.notes(r.id)),notes=revised.notes
@@ -153,7 +235,11 @@ const StrategyUI=(()=>{
    ${r.id==='grand-mirror'?`<ol class="fcPath"><li><b>Place fog</b><span>City + two outer maps</span></li><li><b>Map 1</b><span>Both digs, boss last</span></li><li><b>Check the bank</b><span>Below 200%? Repeat once</span></li></ol>`:''}
    ${GuideUpdates.small(r.id)}
    ${AiUI.small(r.id)}
+   ${r.tab==='grand'?`<div class="geNav" role="group" aria-label="Jump to guide section">
+    <button data-ge-jump="geGuide">Island guide &amp; runes ↓</button><button data-ge-jump="farmForecast">Island costs ↓</button>
+    <button data-ge-jump="way">Waystone &amp; master ↓</button><button data-ge-jump="shopping">Tablet searches ↓</button></div>`:''}
    ${SetupTable.briefing(r)}
+   ${r.tab==='grand'?islands(r):''}
    ${GuideForecast.panel(r)}
    <div class="sectionPair">
     <div class="panel way"><div class="eyebrow">Waystone</div><h3>${stone}</h3>${risky?`<p class="small">Full setup · ${r.stone}</p>`:""}<p>${esc(notes.targets)}</p>
@@ -261,6 +347,17 @@ const StrategyUI=(()=>{
    const b=e.target.closest('button')
    if(!b)return
    if(b.dataset.ai)return LocalAI.action(b.dataset.ai)
+   if(b.dataset.geJump){
+    const target=$('strategies').querySelector('.routePane .'+b.dataset.geJump)
+    if(target){target.setAttribute('tabindex','-1');target.focus({preventScroll:true});target.scrollIntoView({block:'start'})}
+    return
+   }
+   if(b.dataset.geSlots){
+    recipeFilter=b.dataset.geSlots
+    for(const choice of document.querySelectorAll('[data-ge-slots]'))choice.setAttribute('aria-pressed',String(choice===b))
+    $('geMatches').innerHTML=runeshapes(recipeFilter)
+    return
+   }
    if(b.dataset.stoneReview)return WaystoneNotes.explain()
    if(b.dataset.encounter)return SetupTable.encounter(b.dataset.encounter)
    if(b.dataset.provisions)return SetupTable.provisions(b.dataset.provisions)

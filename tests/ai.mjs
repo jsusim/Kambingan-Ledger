@@ -12,7 +12,7 @@ const set=new Set()
 let stored=null,cache=null,batch=Date.now()-400000,hrs=12,mode='normal',models=valid
 let seen=0,remote=0,tagCalls=0,requested=[],cancel
 const pages={
- cn:'国服 1.0 · 瓦尔克拉斯征服者 · 2026-12-19 核对<h1>异界刷宝策略</h1><h2>裂隙 · 种树</h2>先群落规模，再看物品稀有度',
+ cn:'国服 1.0 · 瓦尔克拉斯征服者 · 2026-12-19 核对<h1>异界刷宝策略</h1><h2>裂隙 · 种树</h2>先群落规模，再看物品稀有度<h2>水域远征</h2>优先选能连到多个通货箱的岛。<h2>大型远征 符文连锁</h2>优先选有更多符文插槽的遗迹。',
  tw:'<h1>1.0深淵攻略</h1><h2>換界石怎麼挑</h2><table><tr><td>我自己的標準（很嚴格）</td><td>怪物效用 26% 以上、物品稀有度 44%</td></tr><tr><td>寬鬆版</td><td>物品稀有度 27%、怪物效用 25%</td></tr></table>',
  kr:'<a href="/atlas/farming/guide?view=blood">혈통 젬 이형 지도</a>',
  patch:'<a href="/patch-notes/1-0-1-hotfix-9/">1.0.1 Hotfix 9</a>'
@@ -78,7 +78,7 @@ assert.equal(A.status().ready,true)
 assert.equal(A.status().state.enabled,false)
 assert.equal(tagCalls+seen+remote,0)
 assert.match(one.nodes.strategies.innerHTML,/Enable reviews/)
-assert.equal(A.status().routes.length,15)
+assert.equal(A.status().routes.length,22)
 assert.equal(A.localTags({models:[{model,size:1,remote_host:'test'},{name:'qwen3:4b-cloud',size:1},{model,size:0}]}).length,0)
 for(const bad of [
  {sources:[]},{sources:[2]},{sources:[1,1]},{sources:['1']},{choice:'rarity'},{decision:'keep',choice:'alternate'},
@@ -95,6 +95,21 @@ for(const route of A.status().routes){
  assert.ok(plan.publicBaselineEstimate)
  assert.match(plan.choices.base,/^T1[56]\b/)
  assert.ok(!JSON.stringify(plan).includes(secret))
+ if(route.tab==='catalysts'){
+  assert.equal(plan.publicBaselineEstimate.setupIncluded,false)
+  assert.equal(plan.publicBaselineEstimate.netDivHour,null)
+  assert.equal(plan.tablets.reduce((a,x)=>a+x.count,0),4)
+ }
+ if(['abyss-cleansed','abyss-mirrors'].includes(route.id)){
+  assert.equal(plan.publicBaselineEstimate.setupIncluded,false)
+  assert.equal(plan.publicBaselineEstimate.netDivHour,null)
+ }
+ if(route.tab==='grand'){
+  assert.equal(plan.publicBaselineEstimate.unit,'island')
+  assert.equal(plan.publicBaselineEstimate.setupIncluded,false)
+  if(route.id==='grand-chests')assert.ok(plan.tablets.every(t=>t.optional))
+  else assert.equal(plan.tablets.reduce((a,x)=>a+x.count,0),3)
+ }
  if(route.tab==='city'&&route.id!=='grand-mirror')assert.equal(plan.publicBaselineEstimate.setupIncluded,true)
 }
 await A.action('detect')
@@ -102,11 +117,15 @@ assert.equal(seen+remote,0)
 assert.equal(tagCalls,1)
 const same=run('JSON.stringify(GuideForecast.projections().map(m=>[m.r.id,m.hourly]))')
 await A.action('on')
-assert.equal(seen,4,JSON.stringify(A.status().notice))
-assert.equal(set.size,4)
+assert.equal(seen,6,JSON.stringify(A.status().notice))
+assert.equal(set.size,6)
 assert.equal(stored.completed,batch)
 assert.equal(stored.enabled,true)
-assert.equal(Object.keys(stored.reports).length,4)
+assert.equal(Object.keys(stored.reports).length,6)
+assert.match(stored.pack.clips['grand-chests'][0].text,/通货箱/)
+assert.match(stored.pack.clips['grand-chain'][0].text,/符文插槽/)
+assert.match(one.nodes.strategies.innerHTML,/min\/island/)
+assert.match(run("AiUI.delta({r:{tab:'grand'},hourly:60})"),/per island/)
 assert.match(one.nodes.strategies.innerHTML,/Try a change/)
 assert.match(one.nodes.strategies.innerHTML,/Choose the next tower/)
 assert.match(run("AiUI.small('mainland')"),/pathofexile2\.com\/trade/)
@@ -117,9 +136,9 @@ const edited=structuredClone(stored)
 edited.pack.clips.mainland[0].url='https://invalid.example/'
 assert.equal(A.load(edited).reports.mainland,undefined)
 await A.review()
-assert.equal(seen,4)
+assert.equal(seen,6)
 const two=await boot(),B=two.run('LocalAI')
-assert.equal(seen,4)
+assert.equal(seen,6)
 assert.equal(two.run("AiUI.assessment('mainland').tag"),'Try a change')
 assert.equal(two.run("AiUI.assessment('lineage').tag"),'Try a change')
 const beforeRemote=remote
@@ -132,7 +151,7 @@ mode='normal';hrs=24;batch++
 await two.run('Community.poll(true)')
 two.timers[15000]()
 for(let i=0;i<1000&&B.status().busy;i++)await flush(5)
-assert.equal(seen,12)
+assert.equal(seen,18)
 assert.equal(stored.completed,batch)
 mode='offline';batch++
 await two.run('Community.poll(true)')

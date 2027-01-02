@@ -41,12 +41,12 @@ static void testArchives(void){
  assert(!sqlite3_exec(klArchive,"PRAGMA query_only=OFF",0,0,0));
  klUpgradeBlocked=!klMarkUpgrade(KL_STORAGE_RELEASE);assert(!klUpgradeBlocked);
  klReadState(0,0,0);assert(!strstr(result,"backupBlocked"));
- /* Beta 3 -> v1.3. The same committed revision is already archived.
-    Reopening on v1.3 must not add a second copy or reset any settings. */
- assert(KL_STORAGE_RELEASE>10302);
- assert(klSql("PRAGMA user_version=10302"));
+ /* v1.3 -> v1.4. The same committed revision is already archived.
+    Reopening on v1.4 must not add a second copy or reset any settings. */
+ assert(KL_STORAGE_RELEASE>10303);
+ assert(klSql("PRAGMA user_version=10303"));
  assert(klMarkUpgrade(KL_STORAGE_RELEASE));
- assert(!klMarkUpgrade(10302));
+ assert(!klMarkUpgrade(10303));
  klReadState(0,0,0);assert(strstr(result,doc));
  klReadState(0,2,0);assert(!strcmp(result,"true"));
  /* Actual close and reopen, with the SQL trigger already installed. */
