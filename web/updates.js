@@ -1,6 +1,6 @@
 'use strict'
 const DesktopUpdates=(()=>{
- const version='v1.3', repo='https://github.com/jsusim/Kambingan-Ledger', key='update-prefs-v1'
+ const version='v1.4', repo='https://github.com/jsusim/Kambingan-Ledger', key='update-prefs-v1'
  const day=86400000
  // Only compare our desktop release tags. Beta 10 follows beta 9, and
  // a stable release supersedes a beta with the same base version.
@@ -25,20 +25,37 @@ const DesktopUpdates=(()=>{
   }
   return best
  }
- const prefs={auto:true,guides:true,betas:false,latest:'',skip:'',remind:'',until:0,releaseAt:0,guideAt:0,success:0,guideSuccess:0,...get(key,{})}
+ const prefs={auto:true,tray:true,notified:'',guides:true,betas:false,latest:'',skip:'',remind:'',until:0,releaseAt:0,guideAt:0,success:0,guideSuccess:0,...get(key,{})}
  const store=()=>put(key,prefs)
  let busy=null,releaseNote='',guideNote=''
  const visible=(p,now)=>newer(p.latest,version)&&p.skip!==p.latest&&!(p.remind===p.latest&&p.until>now)&&(!p.latest.includes('-beta')||p.betas)
  const openLink=()=>`<a class="klButton" href="${repo}/releases/tag/${prefs.latest}" rel="noopener noreferrer" target="_blank">View update ↗</a>`
+ // Never forward GitHub text or links to Windows. Manual checks already show
+ // results in the dialog. The banner works even if Windows suppresses a toast.
+ async function notifyWindows(manual){
+  const tag=prefs.latest
+  if(manual||!prefs.auto||!prefs.tray||prefs.notified===tag||!visible(prefs,Date.now()))return
+  try{
+   const result=await desktopPost('/updates/notice','1')
+   if(result.ok&&prefs.latest===tag&&visible(prefs,Date.now()))prefs.notified=tag
+  }catch{/* The release check itself succeeded. */}
+ }
+ let rendered=null
  function announcement(){
   const node=$('releaseNotice')
-  node.hidden=!visible(prefs,Date.now())
+  const tag=visible(prefs,Date.now())?prefs.latest:''
+  if(tag===rendered)return
+  rendered=tag
+  const badge=$('versionBadge')
+  badge.className='link'+(tag?' klNewRelease':'')
+  badge.textContent='Desktop '+version+' · '+(tag?'Update available '+tag:'Updates')
+  node.hidden=!tag
   node.innerHTML=node.hidden?'':`<div class="klBanner"><div><b>Desktop ${esc(prefs.latest)} is available</b><div class="small">Optional download on GitHub. Back up history and exit from the tray before replacing Ledger.</div></div><div class="hl">${openLink()}<button data-action="deferRelease">Remind tomorrow</button><button class="link" data-action="skipRelease">Skip version</button></div></div>`
  }
  function dismiss(skip){
   if(!parts(prefs.latest))return
   if(skip)prefs.skip=prefs.latest
-  else{prefs.remind=prefs.latest;prefs.until=Date.now()+day}
+  else{prefs.remind=prefs.latest;prefs.until=Date.now()+day;prefs.notified=''}
   store();announcement()
  }
  function dialog(){
@@ -49,7 +66,7 @@ const DesktopUpdates=(()=>{
    <div class="row"><h3>Windows x64 · ${version}</h3>${canView?openLink():''}</div>
    <p>${esc(releaseNote|| (canView?'Available · '+prefs.latest:'Checks for public Windows ZIPs on GitHub.'))}</p>
    <small>${esc(when(prefs.success))}</small>
-   <div class="desktopChecks">${check('checkDaily','Check for releases daily','auto')}${check('checkBetas','Include beta releases','betas')}</div>
+   <div class="desktopChecks">${check('checkDaily','Check for releases daily','auto')}${check('checkTray','Show a Windows notification when daily checks find a new release','tray')}${check('checkBetas','Include beta releases','betas')}</div>
    ${prefs.skip||prefs.remind?'<button class="link" id="resetRelease">Clear skipped and postponed versions</button>':''}
    <p class="small">Updates are optional. Review the release, back up History, exit from the tray and extract the new ZIP. Ledger never installs a release for you.</p>
    <h3 class="sep">Reviewed strategies · v0.${g.revision}</h3>
@@ -60,7 +77,7 @@ const DesktopUpdates=(()=>{
    <p class="small">Checks run while this dashboard is open and catch up on launch. Only public GitHub files are requested. Community source checks have separate settings under Strategies.</p>
    <div class="btnrow"><a target="_blank" rel="noopener noreferrer" href="${repo}/releases">Releases ↗</a><button class="primary" id="checkBoth" ${busy?'disabled':''}>${busy?'Checking…':'Check both now'}</button></div>
   </div>`)
-  for(const [id,field] of [['checkDaily','auto'],['checkBetas','betas'],['dailyGuides','guides']]){
+  for(const [id,field] of [['checkDaily','auto'],['checkTray','tray'],['checkBetas','betas'],['dailyGuides','guides']]){
    $(id).onchange=e=>{
     prefs[field]=e.target.checked
     if(field==='betas'){prefs.latest='';prefs.releaseAt=0;releaseNote='Check again to apply the new release filter.'}
@@ -86,6 +103,8 @@ const DesktopUpdates=(()=>{
      if(!r.ok)throw Error()
      prefs.latest=choose(await r.json(),prefs.betas)
      prefs.success=Date.now()
+     announcement()
+     await notifyWindows(manual)
      releaseNote=prefs.latest?'Available · '+prefs.latest:'No newer compatible Windows release found.'
     }catch{releaseNote='Couldn’t check GitHub. The last successful result is kept.'}
    })())

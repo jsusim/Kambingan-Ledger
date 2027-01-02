@@ -43,16 +43,41 @@ function readTablets(html){
   const family=m[1].toLowerCase()+'-tablet'
   const record=k=>(prices[k]??=[]).push(+m[2])
   record(family)
+  // Match the complete roll combination on a single full-use listing.
+  if(family==='breach-tablet'){
+   const hasBlood=/\b(?:5\d|60)% increased Quantity of Hiveblood found in Map\b/i.test(label)
+   const gifts=Number(label.match(/\b([3-5]\d|60)% increased Quantity of Wombgifts found in Map\b/i)?.[1])
+   const rares=Number(label.match(/\bUnstable Breaches in Map spawn ([12]) additional Rare Monsters? when Stabilised\b/i)?.[1])
+   if(gifts>=30)record('catGifts')
+   if(gifts>=30&&hasBlood)record('catBloodBudget')
+   if(gifts>=30&&rares>=1)record('catRareBudget')
+   if(gifts>=40&&hasBlood)record('catBlood')
+   if(gifts>=40&&rares===2)record('catRares')
+  }
+  if(family==='abyss-tablet'){
+   if(/\b(?:18|19|20)% increased chance to lead to an Abyssal Depths\b/i.test(label)&&/\bAbyss Pits in Map are twice as likely to have Rewards\b/i.test(label))record('pitRewards')
+   if(/\b(?:2[5-9]|3[0-5])% increased number of Rare Monsters\b/i.test(label)&&/\b(?:1[5-9]|20)% increased Monster Rarity\b/i.test(label))record('cleanRare')
+  }
+  if(family==='delirium-tablet'&&/\bDelirium Fog in Map spawns 30% increased Fracturing Mirrors\b/i.test(label))record('fracturingMirrors')
   // Only the guaranteed Exile counts. A chance to contain one is a separate suffix.
   const exiled={irradiated:'irradiatedExile',expedition:'digExile',breach:'breachExile'}[m[1].toLowerCase()]
   if(exiled&&/\b(?:map is|maps are) inhabited by (?:1|an) additional Rogue Exiles?\b/i.test(label)&&
      /increased (?:number of rare monsters|rare monsters|monster rarity|rarity of items found|monster effectiveness)|monsters have \d+% increased effectiveness|map has (?:1|an) additional random modifier/i.test(label))record(exiled)
   if(family==='expedition-tablet'&&/additional Verisium Remnant/i.test(label)&&/Monsters have \d+% increased Effectiveness/i.test(label))record('verisium')
   if(family==='expedition-tablet'&&/Expeditions contain 2 buried Strongboxes/i.test(label)){record('dig');record('digWide')}
+  if(family==='breach-tablet'&&/\bMonsters have 1[0-5]% increased Effectiveness\b/i.test(label)&&/\b(?:1[5-9]|20)% increased Effectiveness of Rare Breach Monsters(?: in Map)?\b/i.test(label)&&/\bUnstable Breaches in Map spawn 2 additional Rare Monsters when Stabilised\b/i.test(label))record('nukeBreachJuiced')
   if(family==='abyss-tablet'&&/\b(?:1\d|20)% increased chance to lead to an Abyssal Depths/i.test(label))record('depthsOnly')
   if(family==='abyss-tablet'&&/additional Rare Monsters are spawned from Abysses/i.test(label))record('abyssRares')
   if(family==='irradiated-tablet'&&/increased Quantity of Waystones/i.test(label))record('travel')
-  if(/Map has (?:1|an) additional random modifier/i.test(label))record(family+'-random')
+  const bonus=/Map has (?:1|an) additional random modifier/i.test(label)
+  if(bonus)record(family+'-random')
+  if(family==='irradiated-tablet'){
+   // Use the same minimums as the island shopping filters. Keep cheap and
+   // +1 sets apart so travel estimates do not pay a premium by accident.
+   if(/\bMonsters have 1[0-5]% increased Effectiveness\b/i.test(label))record(bonus?'grandEffect':'grandTravel')
+   if(/\b(?:[89]|1[0-2])% increased Rarity of Items found in Map\b/i.test(label))record(bonus?'grandItem':'grandCheap')
+   if(bonus&&/\bMap has (?:2[5-9]|3[0-5])% increased number of Rare Monsters\b/i.test(label))record('grandRare')
+  }
  }
  const entries=Object.entries(prices).map(([k,vals])=>{
   vals.sort((a,b)=>a-b)
