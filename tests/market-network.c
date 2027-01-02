@@ -44,13 +44,13 @@ HANDLE WinHttpConnect(HANDLE h,const WCHAR *host,unsigned short port,DWORD unuse
 HANDLE WinHttpOpenRequest(HANDLE h,const WCHAR *verb,const WCHAR *path,const WCHAR *a,const WCHAR *b,const WCHAR **c,DWORD flags){
  assert(flags==0x00800000);postSeen=eq(verb,L"POST");
  if(postSeen){
-  assert(eq(agent,L"DiscordBot (https://github.com/jsusim/Kambingan-Ledger, 1.3) KambinganLedgerDesktop"));
+  assert(eq(agent,L"DiscordBot (https://github.com/jsusim/Kambingan-Ledger, 1.4) KambinganLedgerDesktop"));
   assert(eq(dest,L"discord.com"));
   assert(eq(path,L"/api/v10/webhooks/123456789012345678/ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef_123?wait=true"));
  }else if(updating==1){
   assert(eq(dest,L"api.github.com")&&eq(path,L"/repos/jsusim/Kambingan-Ledger/releases?per_page=30"));
  }else if(updating==2){
-  assert(eq(dest,L"raw.githubusercontent.com")&&eq(path,L"/jsusim/Kambingan-Ledger/main/data/strategy-guide.json"));
+  assert(eq(dest,L"raw.githubusercontent.com")&&eq(path,L"/jsusim/Kambingan-Ledger/main/data/strategy-guide-v1.4.json"));
  }else{
   assert(eq(dest,L"poe.ninja"));
   assert(eq(path,L"/poe2/api/economy/exchange/current/overview?league=Conquerors%20of%20Wraeclast&type=Currency"));

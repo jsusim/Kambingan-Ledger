@@ -86,6 +86,60 @@ for(const [id,title] of Object.entries(plans)){
  assert.equal(parsed[0]?.route,id)
  evidence.push(...parsed)
 }
+const islandCases=[
+ ['grand-chain','Juiced Grand Expedition farm','Fast runic chain','Choose a T15 waystone and carry earlier Runic Modifiers to the last remnant.'],
+ ['grand-chests','Grand Expedition Currency chests','Low budget chests','Place explosives so they cover several currency chests.']
+]
+for(const [id,title,section,passage] of islandCases){
+ const doc=plan({farm:fresh([card(title,id)])}).find(d=>d.key==='farm')
+ assert.deepEqual(doc.routes,[id])
+ const other=islandCases.find(x=>x[0]!==id)
+ const html='<h1>'+title+'</h1><h2>'+section+'</h2><p>'+passage+'</p>'
+ const parsed=A.extract(doc,html+'<h2>'+other[2]+'</h2><p>'+other[3]+'</p><h2>City Expedition</h2><p>Use four tablets.</p><h2>Nuke Expedition</h2><p>Try three tablets.</p>')
+ assert.deepEqual(parsed.map(x=>x.route),[id])
+ assert.equal(parsed[0].text,passage)
+ assert.deepEqual(A.extract(doc,'<h1>'+section+'</h1><p>'+passage+'</p>').map(x=>x.route),[id])
+ assert.deepEqual(A.extract(doc,html.replace(title,other[1])),[])
+ for(const mixed of ['City Expedition','Nuked Grand Expedition','200% Delirium Expedition']){
+  assert.deepEqual(A.extract(doc,html.replace(title,mixed)),[])
+  assert.ok(!plan({farm:fresh([card(mixed+' '+title,id)])}).some(d=>d.key==='farm'))
+ }
+ for(const key of ['city','nuke'])assert.deepEqual(A.extract(fixed(key),html),[])
+ evidence.push(...parsed)
+}
+assert.deepEqual(A.extract(fixed('cn'),'<h1>异界刷宝策略</h1><h2>水域远征</h2>优先选能连到多个通货箱的岛。<p>选择城市地图</p>').map(x=>x.route),['grand-chests'])
+// Require distinct headings on already-allowed detail pages. A rival
+// setup in a subsection cannot supply evidence for the page's main route.
+const variants=[
+ ['abyss-cleansed','Abyss on Cleansed maps','Fracturing Mirrors','Choose rare monsters and monster rarity on three Abyss tablets.'],
+ ['abyss-mirrors','Abyss with Fracturing Mirrors','Cleansed maps','Use two Abyss tablets and one ordinary Delirium tablet.'],
+ ['city-catalysts','Breach Catalyst City Farm','Budget version','Choose four Breach tablets with Wombgift quantity.'],
+ ['city-catalysts-budget','Budget Breach Catalyst City Farm','Full set','Use one stabilisation tablet with the cheaper Wombgift rolls.'],
+ ['nuke-breach-juiced','Nuke Breach triple rolls','Low-cost variant','Choose three Breach tablets with both effectiveness rolls and extra rares.']
+]
+const detail=title=>plan({farm:fresh([card(title,'variant')])}).find(x=>x.key==='farm')
+for(const [id,title,conflict,passage] of variants){
+ const doc=detail(title)
+ assert.deepEqual(doc?.routes,[id])
+ const html='<h1>'+title+'</h1><h2>Setup</h2><p>'+passage+'</p>'
+ const rival='<p>Choose T15 waystones with 40% effectiveness for this route.</p>'
+ const rows=A.extract(doc,html+'<h3>'+conflict+'</h3>'+rival+'<h2>'+conflict+'</h2>'+rival)
+ assert.deepEqual(rows.map(x=>[x.route,x.text]),[[id,passage]])
+ assert.deepEqual(A.extract(doc,html.replace(title,'General Breach')),[])
+ assert.deepEqual(A.extract(doc,html.replace(passage,'Use T1 waystones for this route.')),[])
+ for(const key of ['nuke','city','abyss','hive'])assert.deepEqual(A.extract(fixed(key),html),[])
+ evidence.push(...rows)
+}
+assert.deepEqual(detail('Nuke Breach')?.routes,['nuke-breach'])
+assert.ok(!D.nukeIDs.includes('nuke-breach-juiced'))
+assert.deepEqual(detail('정화된 지도 심연')?.routes,['abyss-cleansed'])
+assert.deepEqual(detail('Обычный делириум и бездна')?.routes,['abyss-mirrors'])
+assert.deepEqual(detail('低配城市裂隙催化剂')?.routes,['city-catalysts-budget'])
+assert.deepEqual(A.extract(fixed('nuke'),'<h1>Nuke</h1><h2>Premium Breach</h2><p>Choose three Breach tablets.</p>'),[])
+assert.deepEqual(A.extract(fixed('abyss'),'<h1>Ulaman Abyss</h1><h2>Cleansed maps</h2><p>Choose three Abyss tablets.</p>'),[])
+for(const title of ['Cleansed Abyss Fracturing Mirrors','Nuked City Breach Catalysts','Premium budget City Breach Catalyst',
+ '200% Delirium City Breach Catalyst','Grand Mirror with Abyss Fracturing Mirrors','Nuke Breach premium and budget','Abyss ordinary Delirium T7','Abyss with Delirium','200% Delirium Breach'])
+ assert.equal(detail(title),undefined,title)
 for(const id of ids)assert.ok(A.rank(id,evidence).length,id)
 assert.equal(A.rank('grand-mirror',evidence).length,2)
 assert.equal(A.rank('lineage',[...ko,...ko]).length,2)

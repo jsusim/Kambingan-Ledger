@@ -2,46 +2,63 @@ import assert from 'node:assert/strict'
 import vm from 'node:vm'
 import fs from 'node:fs'
 const read=file=>fs.readFileSync('web/'+file+'.js','utf8')
-const nodes={},calls=[],store={}
+const nodes={},calls=[],alerts=[],store={}
 const $=id=>nodes[id]??={open:false,hidden:true,innerHTML:'',value:''}
 let now=2000000000000,offline=false,guideChecks=0
 const fixture=tag=>({tag_name:tag,prerelease:tag.includes('beta'),html_url:'https://example.invalid/',
  assets:[{name:'Kambingan-Ledger-Desktop-'+tag+'-Windows-x64.zip',state:'uploaded',size:420000}]})
-let releases=[fixture('v1.2-beta'),fixture('v1.5-beta'),fixture('v1.3'),fixture('v1.4')]
+let releases=[fixture('v1.2-beta'),fixture('v1.6-beta'),fixture('v1.4'),fixture('v1.5')]
 const ctx=vm.createContext({
  $,Date:{now:()=>now},setTimeout(){},setInterval(){},get:(k,d)=>store[k]??d,put:(k,v)=>store[k]=structuredClone(v),
- esc:String,stamp:String,GuideSync:{status:()=>({revision:38,count:15,source:'Bundled'}),refresh:async()=>{guideChecks++;return {ok:true,message:'Current'}}},
+ esc:String,stamp:String,GuideSync:{status:()=>({revision:42,count:22,source:'Bundled',date:'2027-01-02'}),refresh:async()=>{guideChecks++;return {ok:true,message:'Current'}}},
  show:(title,html)=>{$('content').innerHTML=html;$('modal').open=true},
+ desktopPost:async (...args)=>{alerts.push(args);return Response.json({ok:true})},
  desktopRequest:async (...args)=>{calls.push(args);if(offline)throw Error('offline');return Response.json(releases)},
  Companion:{badge:()=> 'F8 ready'},window:{screen:{width:1920,height:1080}},navigator:{clipboard:{writeText:async t=>{$('clipboard').value=t}}},
  market:{rates:{},checked:1},data:{s:{title:'PRIVATE-RUN',playerName:'PRIVATE-PLAYER'},pins:{}},
  slug:s=>s.toLowerCase().replaceAll(' ','-'),price:(name,rates)=>({div:rates[name]??1}),ordered:s=>[...s.frames].sort((a,b)=>a.t-b.t),
- JACKPOT_DIV:25
+ JACKPOT_DIV:5
 })
 vm.runInContext(['updates','bug-report','scan-review'].map(read).join('\n;\n')+'\n;globalThis.modules={DesktopUpdates,BugReport,ScanReview}',ctx)
 const {DesktopUpdates:U,BugReport:B,ScanReview:R}=ctx.modules
-assert.equal(U.newer('v1.3','v1.3-beta'),true)
-assert.equal(U.newer('v1.3.0-beta','v1.3-beta'),false)
+assert.equal(U.newer('v1.4','v1.4-beta'),true)
+assert.equal(U.newer('v1.4.0-beta','v1.4-beta'),false)
 assert.equal(U.newer('v1.10-beta.10','v1.10-beta.9'),true)
 assert.equal(U.newer('v1.10-beta','v1.9'),true)
-assert.equal(U.newer('v1.4-beta/redirect','v1.3'),false)
-assert.equal(U.version,'v1.3')
-assert.equal(U.newer(U.version,'v1.3-beta.3'),true)
-assert.equal(U.choose(['v1.3-beta.3','v1.3','v1.3.0'].map(fixture),true),'')
-assert.equal(U.visible({latest:'v1.3-beta.3',betas:true},now),false)
-assert.equal(U.choose(releases,false),'v1.4')
-assert.equal(U.choose(releases,true),'v1.5-beta')
-assert.equal(U.choose([fixture('v1.3.1')],false),'v1.3.1')
-assert.equal(U.choose([fixture('v1.6"><img>'),{...fixture('v1.7'),draft:true},{...fixture('v1.8'),assets:[]},fixture('v1.1')],true),'')
+assert.equal(U.newer('v1.5-beta/redirect','v1.4'),false)
+assert.equal(U.version,'v1.4')
+assert.equal(U.newer(U.version,'v1.4-beta.3'),true)
+assert.equal(U.choose(['v1.4-beta.3','v1.4','v1.4.0'].map(fixture),true),'')
+assert.equal(U.visible({latest:'v1.4-beta.3',betas:true},now),false)
+assert.equal(U.choose(releases,false),'v1.5')
+assert.equal(U.choose(releases,true),'v1.6-beta')
+assert.equal(U.choose([fixture('v1.4.1')],false),'v1.4.1')
+assert.equal(U.choose([fixture('v1.7"><img>'),{...fixture('v1.8'),draft:true},{...fixture('v1.9'),assets:[]},fixture('v1.1')],true),'')
+assert.equal(U.choose([{...fixture('v1.8'),prerelease:true}],false),'')
+for(const asset of [
+ {state:'uploaded',size:0,name:'Kambingan-Ledger-Windows-x64.zip'},
+ {state:'uploaded',size:10,name:'Kambingan-Ledger-Source.zip'},
+ {state:'starter',size:10,name:'Kambingan-Ledger-Windows-x64.zip'}
+])assert.equal(U.choose([{...fixture('v1.8'),assets:[asset]}],true),'')
+U.dialog()
+assert.match($('content').innerHTML,/Reviewed strategies · v0\.42/)
+assert.match($('content').innerHTML,/Bundled · 22 guides/)
+$('modal').open=false
 const a=U.run()
 assert.equal(U.run(),a)
 await a
 assert.deepEqual(calls,[['/updates/releases']])
+assert.deepEqual(alerts,[['/updates/notice','1']])
+assert.equal(store['update-prefs-v1'].notified,'v1.5')
+assert.match($('versionBadge').textContent,/Update available v1\.5/)
+assert.equal(U.run(),undefined)
+assert.equal(alerts.length,1)
 assert.equal(guideChecks,1)
 assert.equal(store['update-prefs-v1'].betas,false)
-assert.match($('releaseNotice').innerHTML,/github.com\/jsusim\/Kambingan-Ledger\/releases\/tag\/v1\.4/)
+assert.match($('releaseNotice').innerHTML,/github.com\/jsusim\/Kambingan-Ledger\/releases\/tag\/v1\.5/)
 assert.doesNotMatch($('releaseNotice').innerHTML,/invalid/)
 U.dismiss(false)
+assert.equal($('versionBadge').textContent,'Desktop v1.4 · Updates')
 assert.equal($('releaseNotice').hidden,true)
 now+=12*3600000
 await U.run()
@@ -52,20 +69,36 @@ now+=12*3600000
 await U.run()
 assert.equal(calls.length,2)
 assert.equal($('releaseNotice').hidden,false)
+assert.equal(alerts.length,2,'Snooze enables a reminder after 24 hours')
+now+=86400000
+await U.run()
+assert.equal(alerts.length,2,'Repeated checks must not repeat a Windows notice')
 U.dismiss(true)
 await U.run(true)
 assert.equal($('releaseNotice').hidden,true)
 U.dialog()
 $('checkBetas').onchange({target:{checked:true}})
 await U.run(true)
-assert.match($('releaseNotice').innerHTML,/v1\.5-beta/)
+assert.match($('releaseNotice').innerHTML,/v1\.6-beta/)
 assert.equal(store['update-prefs-v1'].betas,true)
-releases=[fixture('v1.6')]
+assert.equal(alerts.length,2,'Manual checks only present the result in the dashboard')
+$('checkTray').onchange({target:{checked:false}})
+releases=[fixture('v1.7')]
+now+=86400000
+await U.run()
+assert.equal(alerts.length,2)
+assert.equal(store['update-prefs-v1'].tray,false)
+assert.equal($('releaseNotice').hidden,false)
+$('checkTray').onchange({target:{checked:true}})
+ctx.desktopPost=async()=>{throw Error('Windows notification unavailable')}
+now+=86400000
+await U.run()
+assert.match($('content').innerHTML,/Available · v1\.7/)
 await U.run(true)
 assert.equal($('releaseNotice').hidden,false)
 offline=true
 await U.run(true)
-assert.match($('releaseNotice').innerHTML,/v1\.6/)
+assert.match($('releaseNotice').innerHTML,/v1\.7/)
 U.dialog()
 assert.match($('content').innerHTML,/Couldn’t check GitHub/)
 for(const id of ['dailyGuides','checkDaily'])$(id).onchange({target:{checked:false}})
@@ -86,11 +119,11 @@ $('bug-tab').onchange()
 await $('bugCopy').onclick()
 assert.equal($('clipboard').value,$('bugPreview').value)
 assert.match($('clipboard').value,/Fragments/)
-assert.match($('clipboard').value,/v1\.3 · Windows x64/)
+assert.match($('clipboard').value,/v1\.4 · Windows x64/)
 assert.doesNotMatch($('clipboard').value,/PRIVATE|webhook|https|token/)
 assert.equal(calls.length,requests+1)
-console.log('Optional release and guide schedules, public URLs, reminder, skip, offline fallback and private bug templates passed.')
-const s={frames:[]}, rates={'Priced item':25}
+console.log('Optional release and guide schedules, Windows notices, asset checks, public URLs, reminder, skip, offline fallback and private bug templates passed.')
+const s={frames:[]}, rates={'Priced item':5}
 const add=(id,q,found={},extra={})=>{
  const frame={id,t:+id,tab:'Currency',q,...extra}
  s.frames.push(frame)
