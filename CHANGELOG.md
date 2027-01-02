@@ -2,6 +2,22 @@
 
 Dates follow Philippine time. Versions 1.0 onward cover the standalone Windows app. Earlier entries describe the original website and companion.
 
+## v1.4 · 2 January 2027
+
+### Farming guides
+
+- **City Breach** has separate full and budget Catalyst setups without fog. The 20-City sample shows gross value per City. Record your own travel costs and time to compare complete runs. Check Wombgift conversion separately to avoid double-counting the inputs.
+- **Grand Expedition** adds Runic chains and budget Currency chests, a seven-Runeshape reference, T15 searches and optional tablets on connecting maps. Count Logbooks, travel, rerolls and time per island.
+- **Standard** adds Cleansed Abyss for Fracturing Orbs and Fracturing Mirrors for ordinary Delirium. Check how finding fewer Omens of Light changes the Ulaman estimate.
+- **Nuke zone** adds premium Breach. Compare 10 and 20 Grand Mirror scouting maps before committing to 200% Delirium.
+- Guide revision 42 includes 22 guides and 45 setups. Incomplete samples stay outside comparable rankings. Enter full-use prices where an exact tablet combination is unavailable. The v1.3 feed remains available separately.
+
+### Desktop updates
+
+- Optional Windows notifications and the dashboard highlight newer GitHub releases. Use **View update**, **Remind tomorrow** or **Skip version**. Downloads and installation stay manual.
+- Back up **History**, exit Ledger from the Windows tray and extract the new ZIP into a fresh folder. Open it as the same Windows user. Keep the old backup and use v1.4 after upgrading. See [START-HERE.txt](START-HERE.txt).
+- The Windows executable is unsigned. Automated tests use simulated Windows, network and Discord services.
+
 ## v1.3 · 1 January 2027
 
 ### Discord reports

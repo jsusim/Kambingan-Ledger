@@ -1,5 +1,5 @@
 KAMBINGAN LEDGER DESKTOP
-Windows x64 | 1.3 | Conquerors of Wraeclast
+Windows x64 | 1.4 | Conquerors of Wraeclast
 
 UPGRADING FROM AN EARLIER DESKTOP BUILD
 1. Wait for all captures to process and check for the saved indicator.
@@ -8,12 +8,21 @@ UPGRADING FROM AN EARLIER DESKTOP BUILD
 3. Extract this ZIP to a new folder and run KambinganLedger.exe as the
    same Windows user. The app opens your existing local database. Keep
    your current data in place. No restore or folder pairing is needed.
-   After upgrading, continue with v1.3. Older builds can block saves when
+   After upgrading, continue with v1.4. Older builds can block saves when
    they encounter the newer database version.
 4. Open Strategies > Community. An existing schedule carries over.
    Choose Every 12 hours (default), Every 24 hours or Manual only.
 
-WHAT TO CHECK IN 1.3
+WHAT TO CHECK IN 1.4
+* Open Strategies > City Breach for the full and budget Catalyst routes.
+  Include travel, conversion time and full-charge tablet prices under
+  Costs & pace. Compare gift sales and Catalyst value before converting.
+* In Standard, compare Ulaman, Cleansed Abyss and Fracturing Mirrors.
+  In Nuke zone, compare both Breach setups. Check the Grand Mirror
+  scouting scenarios before investing in a 200% Delirium route.
+* Open Strategies > Grand Expedition. Compare the high-investment and
+  budget routes. Check the map and tablet recommendations and follow the
+  rune chain before starting your first run.
 * Open Session > Discord and paste the webhook from a regular text channel.
   Choose the details to include and select Save & enable auto-reports.
   Look for Discord · Auto next to the session. Existing saved destinations
@@ -53,20 +62,23 @@ WHAT TO CHECK IN 1.3
   Your main Div/hour still includes all elapsed time. The active rate
   removes breaks inside the measured run. A scan during a break or an
   uncertain time can hide that rate. Pausing the timer leaves F8 available.
-* Look for Desktop v1.3 > Updates above the dashboard. Optional
+* Look for Desktop v1.4 > Updates above the dashboard. Optional
   release checks run daily and reviewed guide checks every 12 hours.
   New installs check for stable builds. Upgrades keep your preferences.
   To receive beta notices, enable Include beta releases under Updates.
-  Each has its own switch. Check both now runs the two checks on demand.
+  Keep the dashboard open or minimized. The Updates button highlights
+  a newer Windows build. Daily checks can also show a silent Windows
+  notification once per release. Uncheck Show a Windows notification
+  for dashboard alerts only. Windows settings may hide pop-ups.
+  Check both now runs both checks on demand without a Windows pop-up.
   The app uses public HTTPS requests to api.github.com and
   raw.githubusercontent.com while the dashboard is open. If offline,
   existing guides remain available. No installer runs automatically.
 * Choose View update to see a release on GitHub, Remind tomorrow to
   defer it for 24 hours, or Skip version to hide only that release.
-* The bundled v0.38 guide includes Hilda and Rogue Exile corrections.
-  The reviewed JSON feed must be published separately by the maintainer.
-  Until then the guide check may be unavailable. This does not affect
-  existing community checks, local AI or farming.
+* Revision 42 includes 22 bundled guides and 45 setup entries. The
+  app uses a separate guide feed for v1.4 and keeps an offline copy.
+  A new guide tab or calculator requires a desktop update.
 * Report a bug builds a preview from preset choices and basic app status.
   Copy the report and fill in the two prompts after pasting into Discord.
   No report, screenshot or webhook URL goes to the support server
@@ -127,7 +139,7 @@ OPTIONAL LOCAL AI REVIEWS
    request may finish. Pause leaves community checks and prices separate.
 
 HOW REVIEWS WORK
-* The app checks all 15 strategies, including Grand Mirror preparation.
+* The app checks supported strategies, including Grand Mirror preparation.
   It filters the public guide text, then asks the local model to compare
   each supported route with its current setup. The model may suggest a test,
   recommend keeping the setup or report too little evidence. It never

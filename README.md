@@ -4,9 +4,22 @@
 
 **Track how much you earn per hour in Path of Exile 2.** Take a stash snapshot before and after farming. Kambingan Ledger compares your stack counts, values the changes in Divine Orbs, and saves each run on your PC.
 
-**[Download v1.3 for Windows x64](https://github.com/jsusim/Kambingan-Ledger/releases/tag/v1.3)** · [Changelog](CHANGELOG.md) · [Setup and upgrades](START-HERE.txt) · [Build from source](BUILD.md) · [Report a bug on Discord](https://discord.gg/qu4JAzJkyA) · [GitHub Issues](https://github.com/jsusim/Kambingan-Ledger/issues)
+**[Download v1.4 for Windows x64](https://github.com/jsusim/Kambingan-Ledger/releases/tag/v1.4)** · **[Changelog](CHANGELOG.md)** · [Setup and upgrades](START-HERE.txt) · [Build from source](BUILD.md) · [Report an issue](https://github.com/jsusim/Kambingan-Ledger/issues)
 
-Version **1.3** targets **Conquerors of Wraeclast**. The desktop tracker works without a ChatGPT subscription, an API key, or a separate capture companion.
+Version **1.4** targets **Conquerors of Wraeclast**. The desktop tracker works without a ChatGPT subscription, an API key, or a separate capture companion.
+
+## What changed in v1.4
+
+The app now includes 22 guides and 45 setups from guide revision 42. Open **Strategies → Grand Expedition** to compare the high-investment and budget routes, plan your waystones and tablets, and follow the rune chain. Count the time spent setting up and collecting loot when comparing your own runs.
+
+- **City Breach** has full and budget Catalyst routes without Delirium. Compare the proceeds from Lavish Wombgifts with the estimated Catalyst value before using Hiveblood. Time the travel between Cities and the Genesis Tree conversion.
+- **Standard** includes Cleansed Abyss and ordinary Delirium with Fracturing Mirrors. Open Abyss & Depths to see how fewer Omens of Light affect the return.
+- **Nuke zone** adds a premium Breach setup. For 200% Delirium, see how a longer Grand Mirror search affects net Div/h. The estimates account for setup time and costs across the payout maps.
+- **Rankings** separates partial samples from comparable runs. Enter verified 10/10 tablet prices, travel and elapsed time in **Costs & pace** when the app has no matching quote.
+
+**Desktop → Updates** highlights a newer Windows release above the dashboard. Daily checks also request a silent Windows notification once per new version. Keep the dashboard open or minimized. Windows notification settings can suppress the pop-up. Disable **Show a Windows notification** to keep only the dashboard alert.
+
+Choose **View update** to review the release on GitHub, **Remind tomorrow** to defer it by 24 hours, or **Skip version** to hide it. No download or installation starts automatically. Back up History, exit Ledger from the tray and extract the new ZIP to a fresh folder before launching it.
 
 ## What changed in v1.3
 
@@ -20,12 +33,12 @@ The Fragments scanner checks the Breachlord Sac icon and stack count separately 
 - **Pause timer** records a break. Resume before scanning again. Compare the session’s total rate with the active rate after your next scan.
 - **Restore history** now includes separate automatic copies made before an upgrade or a history replacement. They stay on this PC.
 - **Desktop → Updates** checks for new Windows ZIPs daily and reviewed strategy data every 12 hours while the dashboard is open. New installations check for stable releases by default. Upgrades keep your existing settings. You can opt into beta releases or use **Check both now**. A new release opens on GitHub only when you choose **View update**. You can postpone or skip a version.
-- **Strategies** includes the v0.38 corrections for Hilda, guaranteed Rogue Exiles, 10/10 tablet pricing and Grand Mirror overhead. Compatible revisions can update 15 guides and three reference loot tables. The bundled data works even when the reviewed file is unavailable.
+- **Strategies** includes the v0.38 corrections for Hilda, guaranteed Rogue Exiles, 10/10 tablet pricing and Grand Mirror overhead. Compatible revisions can update the bundled guides and reference loot tables. The bundled data works even when the reviewed file is unavailable.
 - **Report a bug** prepares a short template. Review the preview, copy it and add details yourself in [Discord](https://discord.gg/qu4JAzJkyA) or [GitHub Issues](https://github.com/jsusim/Kambingan-Ledger/issues).
 
 ## Get started
 
-1. Open the [v1.3 release](https://github.com/jsusim/Kambingan-Ledger/releases/tag/v1.3) and download **Kambingan-Ledger-Desktop-v1.3-Windows-x64.zip** under **Assets**. The automatic **Source code** downloads are for developers.
+1. Download **Kambingan-Ledger-Desktop-v1.4-Windows-x64.zip** under **Assets** on the [v1.4 release](https://github.com/jsusim/Kambingan-Ledger/releases/tag/v1.4). The automatic **Source code** downloads are for developers.
 2. Extract the ZIP. Open `KambinganLedger.exe` on Windows 10 or 11 x64. The local dashboard opens in your browser. Keep one dashboard open or minimized.
 3. In PoE 2, use windowed or borderless mode. Open your Currency tab, move the pointer off the items, and press **F8**. Check **Timeline** and resolve any review prompts.
 4. Farm a few maps, put the loot in your stash, then capture the same tab again. If you track multiple tabs, scan each one at the beginning and end of the run.
