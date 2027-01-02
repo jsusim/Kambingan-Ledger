@@ -61,7 +61,7 @@ const CommunityData=(()=>{
    const rate=Number(a[2].replaceAll(' ',''))
    if(!Number.isFinite(rate)||Math.abs(rate)>2000)return
    const slug=new URL(url).pathname.split('/').filter(Boolean).at(-1)
-   const route=slug==='200-delirium-expedition-farm'?'city-expedition':slug==='breach-hive-farm'?'breach':''
+   const route=slug==='200-delirium-expedition-farm'?'city-expedition':slug==='breach-hive-farm'?'breach':CommunityIntl.grandRoute(a[1])
    return {url,title:a[1].trim(),rate,route,note:'Publisher estimate'}
   }).sort((a,b)=>b.rate-a.rate)
  }

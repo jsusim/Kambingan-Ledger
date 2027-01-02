@@ -92,6 +92,17 @@ const CommunityIntl=(()=>{
   }
   return out
  }
+ // Island tactics require an island title plus a specific variant. A
+ // generic Expedition or mixed comparison doesn't identify either setup.
+ const island=/\b(?:grand|island) expeditions?\b|대규모\s*탐험|대탐험|(?:水域|海[岛島]|大型|大)[远遠]征|(?:велик|больш|островн)\S*\s+экспедиц/i
+ const otherExpedition=/\bcit(?:y|ies)\b|\bnuke(?:d)?\b|200\s*%|delirium|도시|핵폭탄|핵런|환영|城市|核爆|核[弹彈]|亢[奋奮]|город|оскверн[ёе]нн\S*\s+зон|делириум/i
+ function grandVariant(name){
+  if(otherExpedition.test(name))return ''
+  const chain=/\bjuiced\b|run(?:e|ic) chain|룬\s*연쇄|符文[连連]锁|符文連鎖|цепочк\S*\s+рун|рунн\S*\s+цеп/i.test(name)
+  const chests=/currency chests?|low[ -]budget chests?|화폐\s*상자|通[货貨][宝寶]?箱|валютн\S*\s+сундук|сундук\S*\s+с\s+валют/i.test(name)
+  return chain===chests?'':chain?'grand-chain':'grand-chests'
+ }
+ const grandRoute=name=>island.test(name)?grandVariant(name):''
  function china(doc){
   const intro=plain(doc.split('<h2>',1)[0])
   if(!/异界刷宝策略/.test(intro)||!/(?:1\.0|瓦尔克拉斯征服者)/.test(intro))return []
@@ -122,7 +133,7 @@ const CommunityIntl=(()=>{
    }else if(/攻城与裂隙/.test(name)&&content.includes('能稳定攻城后再加裂隙')){
     title='Siege and Breach';note='Add Breach once sieges are consistent. Compare extra time against sales.'
    }else if(/水域远征/.test(name)&&content.includes('优先选能连到多个通货箱的岛')){
-    title='Island Expedition';note='Choose an island where the explosion chain can reach multiple currency chests.'
+    title='Island Expedition';route=grandRoute(name+' '+content);note='Choose an island where the explosion chain can reach multiple currency chests.'
    }else if(/草原远征/.test(name)&&content.includes('先加群规模,再试一条效能')){
     title='Grassland Expedition';note='Increase pack size first, then test one effectiveness modifier.'
    }
@@ -173,6 +184,7 @@ const CommunityIntl=(()=>{
    if(tags.includes('Abyss')&&/울라만|уламан/i.test(name))route='abyss'
    if(tags.includes('Breach')&&/불안정|нестабильн/i.test(name))route='breach'
   }
+  if(island.test(name))route=grandRoute(name)
   return {title:topic+' · '+name,note:note.join(' '),route}
  }
  function index(doc,key){
@@ -209,5 +221,5 @@ const CommunityIntl=(()=>{
   const doc=extract(html,key)
   return key==='tw'?taiwan(doc):key==='cn'?china(doc):index(doc,key)
  }
- return {parse}
+ return {parse,island,otherExpedition,grandVariant,grandRoute}
 })()

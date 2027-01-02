@@ -22,7 +22,7 @@ const LocalAI=(()=>{
  const numeric=n=>Number.isFinite(n)?Number(n.toFixed(3)):null
  function prompt(r,clips,rows){
   const id=r.id,prep=id==='grand-mirror',m=prep?rows[0]?.bank?.push:rows.find(x=>x.r.id===id)
-  const budget=m?{minutes:numeric(m.minutes),costDiv:numeric(m.cost),scenario:m.kind,uncertain:!!(m.caution||m.approx||m.genericTablets),
+  const budget=m?{unit:r.tab==='grand'?'island':'map',minutes:numeric(m.minutes),costDiv:numeric(m.cost),scenario:m.kind,uncertain:!!(m.caution||m.approx||m.genericTablets),
    setupIncluded:!!m.use,netDivHour:prep?null:numeric(m.withHourly),withoutJackpots:prep?null:numeric(m.withoutHourly)}:null
   return JSON.stringify({
    game:'PoE 2 · Conquerors of Wraeclast 1.0',strategy:r.name,goal:r.summary,
@@ -92,7 +92,7 @@ const LocalAI=(()=>{
  const status=()=>({state,models,routes,ready,busy,version,notice,phase,available,step,total,failedSave,backoff})
  function draw(full=false){
   version++
-  if(page==='strategies'&&(StrategyUI.fragment()==='#strategies/ai'||full&&['#strategies','#strategies/city','#strategies/nuke','#strategies/mainland','#strategies/city/grand-mirror'].includes(StrategyUI.fragment())))StrategyUI.display(true)
+  if(page==='strategies'&&(StrategyUI.fragment()==='#strategies/ai'||full&&['#strategies','#strategies/city','#strategies/catalysts','#strategies/nuke','#strategies/grand','#strategies/mainland','#strategies/city/grand-mirror'].includes(StrategyUI.fragment())))StrategyUI.display(true)
  }
  const current=batch=>fresh(batch)&&!Community.status().blocked&&Community.status().cache.attempt===batch
  const progress=(msg,i,n)=>{phase=msg;step=i;total=n;draw()}

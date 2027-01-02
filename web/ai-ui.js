@@ -46,10 +46,14 @@ const AiUI=(()=>{
      <button data-ai="detect" ${off}>Detect model</button></div>
    </div></div>`
  }
+ const unit=r=>r?.tab==='grand'?'island':'map'
  function delta(m){
-  if(!Number.isFinite(m?.hourly))return 'Set costs, drops and map time in Rankings to calculate your break-even point.'
-  if(m.hourly<=0)return 'To break even at this pace, recover '+bill(-m.net)+' more per map before any new expenses.'
-  return 'If a change adds one minute per map, you need '+bill(m.hourly/60)+' more loot per map plus any extra costs to hold this rate.'
+  const per=unit(m?.r)
+  if(!Number.isFinite(m?.hourly))return per==='island'
+   ?'Enter island costs, drops and total time including travel in Rankings to calculate your break-even point.'
+   :'Set costs, drops and map time in Rankings to calculate your break-even point.'
+  if(m.hourly<=0)return 'To break even at this pace, recover '+bill(-m.net)+' more per '+per+' before any new expenses.'
+  return 'If a change adds one minute per '+per+', you need '+bill(m.hourly/60)+' more loot per '+per+' plus any extra costs to hold this rate.'
  }
  function row(r,m,i){
   const a=assessment(r.id),has=!!a.result
@@ -59,7 +63,7 @@ const AiUI=(()=>{
     <span class="aiRouteName">${esc(r.name)}</span><span class="aiTag ${has?a.result.decision:''}">${a.tag}</span>
     <span class="aiValue">${kind}${m?.caution&&m.hourly!=null?' *':''}</span></summary>
    <div class="aiBody">${explain(a)}
-    <div class="aiCompare">${m?`<small>${esc(m.label)} · ${bill(m.cost)}/map · ${fmt(m.minutes,2)} min/map${m.use?' · Includes Grand Mirror setup':''}</small><p>${delta(m)}</p>`:'<p>Grand Mirror is preparation. Rankings spread its cost and time over the payout maps.</p>'}
+    <div class="aiCompare">${m?`<small>${esc(m.label)} · ${bill(m.cost)}/${unit(r)} · ${Number.isFinite(m.minutes)?fmt(m.minutes,2)+' min/'+unit(r):'Enter time'}${m.use?' · Includes Grand Mirror setup':''}</small><p>${delta(m)}</p>`:'<p>Grand Mirror is preparation. Rankings spread its cost and time over the payout maps.</p>'}
     <small><b>What to measure</b> · ${esc(ROUTE_NOTES[r.id].check)}</small>
     <button class="link" data-plan="${r.id}">Open strategy guide →</button></div>
    </div></details>`
