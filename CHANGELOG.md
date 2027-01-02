@@ -10,7 +10,13 @@ Dates follow Philippine time. Versions 1.0 onward cover the standalone Windows a
 - **Grand Expedition** adds Runic chains and budget Currency chests, a seven-Runeshape reference, T15 searches and optional tablets on connecting maps. Count Logbooks, travel, rerolls and time per island.
 - **Standard** adds Cleansed Abyss for Fracturing Orbs and Fracturing Mirrors for ordinary Delirium. Check how finding fewer Omens of Light changes the Ulaman estimate.
 - **Nuke zone** adds premium Breach. Compare 10 and 20 Grand Mirror scouting maps before committing to 200% Delirium.
+- The jackpot cutoff now defaults to **5 Div per item**. Strategies and Analytics keep your saved cutoff. Session reports, Discord and CSV exports use 5 Div per item. Cheaper items still count toward consistent profit even if their combined value reaches 5 Div.
 - Guide revision 42 includes 22 guides and 45 setups. Incomplete samples stay outside comparable rankings. Enter full-use prices where an exact tablet combination is unavailable. The v1.3 feed remains available separately.
+
+### Smart stash tab recognition
+
+- Keep the full grid and selected label visible. Confirm a unique name for each normal or quad tab. The local match follows the selected label when you scroll. Review uncertain matches and use **Stash tabs → Manage saved labels** to forget a match without deleting any balances.
+- F8, imports and batches check fixed layouts, then normal and quad grids, then custom markers. A second check on the left side helps when other parts of the game are bright. Proportionally resized custom layouts require confirmation.
 
 ### Desktop updates
 

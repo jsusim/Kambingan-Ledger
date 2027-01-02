@@ -10,6 +10,10 @@ Version **1.4** targets **Conquerors of Wraeclast**. The desktop tracker works w
 
 ## What changed in v1.4
 
+**Smart stash recognition** follows your selected normal or quad tab when you scroll. Keep the full grid and label visible, press **F8** and confirm a unique name once. F8, imports and batch snapshots also recognize saved custom layouts. Review unclear matches and resized layouts before saving. Use **Stash tabs → Manage saved labels** to forget a match while keeping your balances.
+
+**Jackpot drops** now start at **5 Div per item**. Strategies and Analytics keep your saved threshold. A stack of cheaper items stays in consistent profit.
+
 The app now includes 22 guides and 45 setups from guide revision 42. Open **Strategies → Grand Expedition** to compare the high-investment and budget routes, plan your waystones and tablets, and follow the rune chain. Count the time spent setting up and collecting loot when comparing your own runs.
 
 - **City Breach** has full and budget Catalyst routes without Delirium. Compare the proceeds from Lavish Wombgifts with the estimated Catalyst value before using Hiveblood. Time the travel between Cities and the Genesis Tree conversion.
@@ -54,13 +58,13 @@ The Windows executable is unsigned. Windows may show an unknown publisher warnin
 | Net profit | The value of stack changes, plus your adjustments, minus outside costs. Unpriced items are excluded. |
 | Net Div/h | Net profit divided by elapsed hours from the first snapshot to the last, including idle time. |
 | Active Div/h | Net profit divided by elapsed hours minus recorded breaks. Uncertain scan times can make this unavailable. |
-| Consistent Div/h | The rate after removing gains from jackpot drops at your selected cutoff. |
+| Consistent Div/h | The rate after removing positive gains on items worth at least 5 Div each. Strategies and Analytics let you change that cutoff and remember your choice. Session reports, Discord and CSV exports use 5 Div each. |
 
 **Example.** You start with 56 Divines and finish with 62. Other stacks gain 5 Div in value. If you spent 1 Div outside the tracked tabs, you earned 10 Div net in 30 minutes, or **20 Div/h**. If a purchase already reduced a tracked balance, leave it out of outside costs.
 
 ## What you can track
 
-- **Stash screenshots** — Currency, Fragments, Expedition, Ritual, Delirium and Abyss, plus normal and quad grids. Review unidentified items and uncertain counts. You can also import screenshots or paste with **Ctrl+V**.
+- **Stash screenshots** — Currency, Fragments, Expedition, Ritual, Delirium and Abyss, plus normal and quad grids. Confirm the selected label once and keep it visible. F8, imports and batches can recognize that label after scrolling and reuse saved custom layouts. Confirm resized custom layouts before saving. Review unidentified items and uncertain counts. You can also import screenshots or paste with **Ctrl+V**.
 - **History and Analytics** — Compare strategies, see profit breakdowns, and revalue completed runs at current or saved prices.
 - **Strategies** — Check waystones, full-use tablets, Atlas Masters, trade searches, Grand Mirror setup costs, market alerts and dry streak estimates. Forecasts depend on sample quality, market prices and your clear speed.
 - **Community reviews** — Choose a 12-hour or 24-hour schedule, or check manually. The tray downloads supported guides. Open the dashboard to apply the results.

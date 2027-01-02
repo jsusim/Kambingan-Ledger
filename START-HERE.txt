@@ -14,6 +14,10 @@ UPGRADING FROM AN EARLIER DESKTOP BUILD
    Choose Every 12 hours (default), Every 24 hours or Manual only.
 
 WHAT TO CHECK IN 1.4
+* Keep the selected name and full grid visible. Press F8 and confirm
+  each normal or quad tab name once. Give lookalike tabs different
+  in-game labels. Use Stash tabs > Manage saved labels to forget one.
+  Review resized custom layouts and uncertain matches before saving.
 * Open Strategies > City Breach for the full and budget Catalyst routes.
   Include travel, conversion time and full-charge tablet prices under
   Costs & pace. Compare gift sales and Catalyst value before converting.
